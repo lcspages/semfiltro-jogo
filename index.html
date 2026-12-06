@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<meta name="theme-color" content="#0b0613">
+<title>SEM FILTRO · jogo de festa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<style>
+:root{
+  --bg:#0b0613;--card:#170f24;--card2:#22163a;--line:#ffffff17;--txt:#fff;--mut:#b6a8cc;
+  --pink:#ff2e88;--lime:#c6ff3d;--vio:#8b5cff;--ora:#ff8a00;--cyan:#22d3ee;--yel:#ffd60a;
+  --r:22px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);color:var(--txt);font-family:'DM Sans',system-ui,sans-serif;min-height:100%;overscroll-behavior:none}
+body{min-height:100dvh;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;
+  background:radial-gradient(40% 35% at 15% 10%,#ff2e8840,transparent 70%),radial-gradient(35% 35% at 90% 20%,#8b5cff45,transparent 70%),radial-gradient(45% 40% at 60% 100%,#ff8a0030,transparent 70%);
+  animation:drift 18s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(3%,-2%) rotate(4deg)}}
+h1,h2,h3,.d{font-family:'Bricolage Grotesque',sans-serif;letter-spacing:-.02em}
+button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer}
+button:disabled{opacity:.4;cursor:not-allowed}
+
+/* ---------- buttons */
+.btn{--c:var(--lime);--s:#6d9512;display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  border-radius:18px;padding:16px 26px;font:800 19px/1.1 'Bricolage Grotesque';color:#12081d;background:var(--c);
+  box-shadow:0 6px 0 var(--s);transition:transform .08s,box-shadow .08s;user-select:none}
+.btn:not(:disabled):active{transform:translateY(5px);box-shadow:0 1px 0 var(--s)}
+.btn.pink{--c:var(--pink);--s:#a3105a;color:#fff}
+.btn.vio{--c:var(--vio);--s:#5131b8;color:#fff}
+.btn.ora{--c:var(--ora);--s:#a85700}
+.btn.cyan{--c:var(--cyan);--s:#0e8aa0}
+.btn.yel{--c:var(--yel);--s:#a88a00}
+.btn.dark{--c:var(--card2);--s:#0d0718;color:#fff}
+.btn.big{padding:22px 34px;font-size:24px;border-radius:22px}
+.btn.full{width:100%}
+.ghost{padding:10px 16px;border-radius:12px;border:1px solid var(--line);color:var(--mut);font-weight:700;font-size:14px}
+.ghost:hover{color:#fff;border-color:#ffffff40}
+
+.pill{display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:999px;background:var(--card2);border:1px solid var(--line);font-weight:700;font-size:14px;white-space:nowrap}
+.pill.hot{background:var(--pink);border-color:transparent}
+.av{--c:var(--pink);display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;font-size:24px;background:color-mix(in srgb,var(--c) 30%,#170f24);box-shadow:inset 0 0 0 3px var(--c);flex:none}
+.av.sm{width:30px;height:30px;font-size:16px;box-shadow:inset 0 0 0 2px var(--c)}
+.av.lg{width:72px;height:72px;font-size:40px;box-shadow:inset 0 0 0 4px var(--c)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r)}
+.mut{color:var(--mut)}
+.pop{animation:pop .45s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+.rise{animation:rise .5s cubic-bezier(.2,1,.3,1) both}
+@keyframes rise{from{transform:translateY(24px);opacity:0}}
+
+/* ---------- logo */
+.logo{font:800 34px/1 'Bricolage Grotesque';letter-spacing:-.04em;display:flex;align-items:center;gap:2px}
+.logo span{background:var(--pink);color:#fff;padding:2px 10px 4px;border-radius:10px;transform:rotate(-4deg);display:inline-block;margin-left:6px}
+.logo small{font-size:13px;background:var(--lime);color:#12081d;padding:3px 7px;border-radius:7px;margin-left:8px;transform:rotate(6deg)}
+
+/* ================= HOST (PC) ================= */
+.host{max-width:1440px;margin:0 auto;padding:28px clamp(20px,3vw,48px) 40px;min-height:100dvh;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:16px;margin-bottom:28px}
+.top .sp{flex:1}
+.lobby{display:grid;grid-template-columns:minmax(320px,420px) 1fr;gap:28px;align-items:start}
+.joincard{padding:28px;text-align:center;position:sticky;top:24px;background:linear-gradient(160deg,#2a1645,#170f24 60%)}
+.step{font:700 15px 'Bricolage Grotesque';text-transform:uppercase;letter-spacing:.08em;color:var(--lime);margin-bottom:16px}
+.qr{background:#fff;border-radius:20px;padding:16px;aspect-ratio:1;display:grid;place-items:center;box-shadow:0 0 0 6px #ff2e8833,0 20px 60px #ff2e8833}
+.qr svg{width:100%;height:100%}
+.roomcode{margin-top:20px;font:800 56px/1 'Bricolage Grotesque';letter-spacing:.12em}
+.roomcode small{display:block;font:600 13px 'DM Sans';letter-spacing:.1em;color:var(--mut);margin-bottom:6px;text-transform:uppercase}
+.url{margin-top:10px;font-size:13px;color:var(--mut);word-break:break-all}
+.setup{display:flex;flex-direction:column;gap:22px}
+.sec h3{font-size:20px;margin-bottom:12px;display:flex;align-items:center;gap:10px}
+.sec h3 em{font-style:normal;font:600 13px 'DM Sans';color:var(--mut)}
+.plist{display:flex;flex-wrap:wrap;gap:10px;min-height:64px;padding:14px;border-radius:var(--r);background:var(--card);border:1px dashed #ffffff25}
+.pchip{display:flex;align-items:center;gap:9px;padding:6px 14px 6px 6px;border-radius:999px;background:var(--card2);font-weight:700;animation:pop .45s cubic-bezier(.2,1.4,.4,1) both}
+.pchip button{opacity:.35;font-size:14px;margin-left:2px}.pchip button:hover{opacity:1}
+.pchip .crown{font-size:14px}
+.empty{color:var(--mut);display:flex;align-items:center;gap:10px;font-size:15px}
+.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.mode{text-align:left;padding:16px;border-radius:18px;background:var(--card);border:2px solid var(--line);transition:.15s}
+.mode b{display:block;font:800 18px 'Bricolage Grotesque';margin:6px 0 3px}
+.mode i{font-style:normal;font-size:13px;color:var(--mut)}
+.mode .e{font-size:28px}
+.mode.on{border-color:var(--lime);background:linear-gradient(160deg,#c6ff3d1f,var(--card))}
+.mode.on::after{content:"✓";float:right;margin-top:-62px;background:var(--lime);color:#12081d;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{padding:12px 18px;border-radius:999px;background:var(--card);border:2px solid var(--line);font-weight:700;font-size:16px;transition:.15s}
+.chip.on{background:var(--pink);border-color:var(--pink);color:#fff}
+.chip.on.g{background:var(--cyan);border-color:var(--cyan);color:#12081d}
+.optrow{display:flex;flex-wrap:wrap;gap:22px;align-items:flex-end}
+.seg{display:inline-flex;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px}
+.seg button{padding:9px 15px;border-radius:10px;font-weight:700;color:var(--mut)}
+.seg button.on{background:var(--vio);color:#fff}
+.lbl{font-size:13px;color:var(--mut);font-weight:700;margin-bottom:7px;text-transform:uppercase;letter-spacing:.06em}
+.tog{display:inline-flex;align-items:center;gap:10px;font-weight:700}
+.tog .sw{width:50px;height:30px;border-radius:99px;background:var(--card2);border:1px solid var(--line);position:relative;transition:.2s}
+.tog .sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}
+.tog.on .sw{background:var(--pink)}.tog.on .sw::after{left:23px}
+.startbar{display:flex;align-items:center;gap:18px;padding-top:6px}
+.warn18{display:flex;gap:10px;align-items:center;font-size:14px;color:var(--mut);background:#ff2e8814;border:1px solid #ff2e8840;padding:10px 14px;border-radius:14px}
+
+/* host game */
+.gtop{display:flex;align-items:center;gap:12px;margin-bottom:10px;flex-wrap:wrap}
+.gtop .sp{flex:1}
+.stage{flex:1;display:flex;flex-direction:column;justify-content:center;gap:clamp(18px,3vh,36px);padding:10px 0}
+.qhead .pre{display:block;font:700 clamp(18px,1.6vw,26px) 'Bricolage Grotesque';color:var(--lime);margin-bottom:10px}
+.qhead .main{display:block;font:800 clamp(38px,4.6vw,78px)/1.04 'Bricolage Grotesque';letter-spacing:-.03em;text-wrap:balance}
+.qhead .main i{font-style:normal;color:var(--pink)}
+.ring{position:relative;width:96px;height:96px;flex:none}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:9}
+.ring .bgc{stroke:#ffffff18}.ring .fg{stroke:var(--lime);stroke-linecap:round;transition:stroke-dashoffset .25s linear,stroke .3s}
+.ring span{position:absolute;inset:0;display:grid;place-items:center;font:800 32px 'Bricolage Grotesque'}
+.ring.low .fg{stroke:var(--pink)}
+.qrow{display:flex;gap:28px;align-items:flex-start}
+.qrow .qhead{flex:1}
+.vs{display:grid;grid-template-columns:1fr auto 1fr;gap:18px;align-items:stretch}
+.vs .side{padding:30px;border-radius:26px;font:800 clamp(24px,2.4vw,40px)/1.1 'Bricolage Grotesque';display:flex;align-items:center}
+.vs .a{background:var(--pink)}.vs .b{background:var(--vio)}
+.vs .or{align-self:center;font:800 28px 'Bricolage Grotesque';color:var(--mut)}
+.qopts{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.qopt{display:flex;align-items:center;gap:16px;padding:22px 24px;border-radius:20px;font:700 clamp(20px,1.8vw,30px) 'Bricolage Grotesque';color:#12081d}
+.qopt .l{width:44px;height:44px;border-radius:12px;background:#0003;display:grid;place-items:center;font-size:22px;color:#fff;flex:none}
+.o0{background:var(--pink);color:#fff}.o1{background:var(--cyan)}.o2{background:var(--yel)}.o3{background:var(--lime)}
+.qopt.dim{opacity:.28;filter:grayscale(.6)}
+.qopt.right{outline:5px solid #fff;outline-offset:3px}
+.qopt .n{margin-left:auto;font-size:.9em;background:#0003;color:#fff;padding:4px 12px;border-radius:99px}
+.answered{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.answered .av{transition:.3s;opacity:.3;filter:grayscale(1)}
+.answered .av.done{opacity:1;filter:none;transform:scale(1.08)}
+.answered .count{font:700 18px 'Bricolage Grotesque';color:var(--mut);margin-right:8px}
+.hctrl{display:flex;gap:12px;align-items:center}
+.hctrl .sp{flex:1}
+.kbd{font-size:13px;color:var(--mut)}
+.tdbig{display:flex;align-items:center;gap:22px}
+.tdcard{padding:34px;border-radius:28px;background:linear-gradient(140deg,var(--pink),var(--vio));font:800 clamp(30px,3.4vw,56px)/1.08 'Bricolage Grotesque'}
+.tdcard.verdade{background:linear-gradient(140deg,var(--cyan),var(--vio))}
+
+/* results (shared) */
+.res{display:flex;flex-direction:column;gap:12px}
+.bar{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center}
+.bar .who{display:flex;align-items:center;gap:12px;min-width:200px;font:800 22px 'Bricolage Grotesque'}
+.bar .track{height:52px;border-radius:14px;background:var(--card);position:relative;overflow:hidden;display:flex;align-items:center}
+.bar .fill{position:absolute;inset:0 auto 0 0;background:var(--c,var(--vio));border-radius:14px;animation:grow 1s cubic-bezier(.2,1,.3,1) both}
+@keyframes grow{from{width:0!important}}
+.bar .meta{position:relative;display:flex;align-items:center;gap:6px;padding:0 14px;font-weight:800;font-size:20px;width:100%}
+.bar .meta .vs2{display:flex;gap:4px;margin-left:auto}
+.bar.top .who{color:var(--lime)}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.split .col{padding:22px;border-radius:24px;background:var(--card);border:2px solid var(--line)}
+.split .col.win{border-color:var(--lime)}
+.split .col h4{font:800 22px 'Bricolage Grotesque';display:flex;justify-content:space-between;gap:10px;margin-bottom:14px}
+.split .col .pct{font:800 64px/1 'Bricolage Grotesque'}
+.split .col .ppl{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.ptag{display:inline-flex;align-items:center;gap:7px;padding:4px 12px 4px 4px;border-radius:99px;background:var(--card2);font-weight:700}
+.verdict{text-align:center;padding:34px;border-radius:28px;font:800 clamp(40px,5vw,84px)/1 'Bricolage Grotesque'}
+.verdict.ok{background:var(--lime);color:#12081d}.verdict.no{background:var(--pink)}
+.verdict small{display:block;font:700 22px 'DM Sans';margin-top:14px;opacity:.9}
+
+/* final */
+.podium{display:flex;justify-content:center;align-items:flex-end;gap:18px;margin:20px 0 34px}
+.pod{display:flex;flex-direction:column;align-items:center;gap:10px;width:200px}
+.pod .blk{width:100%;border-radius:20px 20px 8px 8px;display:grid;place-items:center;font:800 54px 'Bricolage Grotesque';color:#12081d;animation:rise .7s cubic-bezier(.2,1,.3,1) both}
+.pod b{font:800 22px 'Bricolage Grotesque'}.pod .pts{color:var(--mut);font-weight:700}
+.awards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.award{padding:20px;border-radius:22px;background:var(--card);border:1px solid var(--line);display:flex;gap:14px;align-items:center}
+.award .e{font-size:40px}
+.award b{display:block;font:800 18px 'Bricolage Grotesque'}
+.award span{color:var(--mut);font-size:14px}
+
+/* ================= PLAYER (CELULAR) ================= */
+.pl{max-width:520px;margin:0 auto;min-height:100dvh;padding:calc(14px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:16px}
+.pbar{display:flex;align-items:center;gap:8px}
+.pbar .sp{flex:1}
+.pbar .logo{font-size:22px}.pbar .logo span{padding:1px 7px 3px;border-radius:7px}
+.me{display:flex;align-items:center;gap:8px;padding:4px 12px 4px 4px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-weight:800}
+.me .sc{color:var(--lime)}
+.hero{text-align:center;padding:26px 6px 6px}
+.hero h1{font-size:40px;line-height:1}
+.hero p{color:var(--mut);margin-top:10px}
+.field{width:100%;padding:18px;border-radius:18px;border:2px solid var(--line);background:var(--card);color:#fff;font:700 22px 'Bricolage Grotesque';outline:none;text-align:center}
+.field:focus{border-color:var(--pink)}
+.egrid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.egrid button{aspect-ratio:1;border-radius:14px;background:var(--card);font-size:26px;border:2px solid transparent;transition:.12s}
+.egrid button.on{border-color:var(--lime);background:var(--card2);transform:scale(1.08)}
+.check{display:flex;gap:12px;align-items:flex-start;padding:14px;border-radius:16px;background:#ff2e8814;border:1px solid #ff2e8840;font-size:15px;line-height:1.35}
+.check input{width:22px;height:22px;accent-color:var(--pink);flex:none;margin-top:1px}
+.wait{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;padding:20px}
+.wait .big{font-size:72px;animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-10px) rotate(-6deg)}}
+.wait h2{font-size:30px;line-height:1.05}
+.qcard{padding:22px;border-radius:24px;background:linear-gradient(160deg,#2a1645,var(--card));border:1px solid var(--line)}
+.qcard .qhead .pre{font-size:15px;margin-bottom:6px}
+.qcard .qhead .main{font-size:clamp(26px,7.5vw,34px)}
+.ptimer{height:8px;border-radius:9px;background:#ffffff14;overflow:hidden}
+.ptimer i{display:block;height:100%;background:var(--lime);border-radius:9px;transition:width .25s linear}
+.ptimer.low i{background:var(--pink)}
+.opts{display:grid;gap:12px}
+.opts.two{grid-template-columns:1fr}
+.opts.grid{grid-template-columns:1fr 1fr}
+.pbtn{display:flex;align-items:center;gap:12px;padding:16px;border-radius:20px;font:800 20px/1.15 'Bricolage Grotesque';text-align:left;color:#12081d;box-shadow:0 6px 0 #0006;transition:transform .08s,box-shadow .08s;min-height:68px}
+.pbtn:active{transform:translateY(5px);box-shadow:0 1px 0 #0006}
+.pbtn.huge{min-height:110px;font-size:26px;justify-content:center;text-align:center}
+.pbtn.player{background:var(--card2);color:#fff;border:2px solid color-mix(in srgb,var(--c) 60%,transparent);font-size:18px}
+.pbtn .l{width:36px;height:36px;border-radius:10px;background:#0003;display:grid;place-items:center;color:#fff;flex:none}
+.sent{padding:22px;border-radius:22px;background:var(--card);border:1px solid var(--line);text-align:center}
+.sent b{display:block;font:800 26px 'Bricolage Grotesque';color:var(--lime)}
+.sent .answered{justify-content:center;margin-top:14px}
+.headline{text-align:center;padding:18px;border-radius:22px;font:800 26px/1.1 'Bricolage Grotesque'}
+.headline.good{background:var(--lime);color:#12081d}.headline.bad{background:var(--pink)}.headline.neu{background:var(--vio)}
+.pl .bar .who{min-width:0;font-size:17px;gap:8px}
+.pl .bar .track{height:42px}
+.pl .bar .meta{font-size:16px}
+.pl .split .col{padding:14px}.pl .split .col .pct{font-size:40px}.pl .split .col h4{font-size:16px}
+.pl .verdict{font-size:40px;padding:24px}.pl .verdict small{font-size:16px}
+.pl .qopt{padding:14px;font-size:17px}.pl .qopt .l{width:32px;height:32px;font-size:16px}.pl .qopts{grid-template-columns:1fr}
+.foot{margin-top:auto;display:flex;flex-direction:column;gap:10px}
+.rank{display:flex;flex-direction:column;gap:8px}
+.rank .r{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:16px;background:var(--card);font-weight:800}
+.rank .r.mine{outline:2px solid var(--lime)}
+.rank .r .n{width:26px;color:var(--mut)}
+.rank .r .s{margin-left:auto;color:var(--lime)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#fff;color:#12081d;padding:12px 18px;border-radius:14px;font-weight:800;z-index:99;animation:rise .3s both}
+
+/* confetti */
+.cf{position:fixed;top:-20px;width:10px;height:16px;z-index:50;pointer-events:none;border-radius:3px;animation:fall linear forwards}
+@keyframes fall{to{transform:translate(var(--x),110vh) rotate(var(--rot))}}
+
+@media (max-width:900px){
+  .lobby{grid-template-columns:1fr}.joincard{position:static}.modes{grid-template-columns:1fr 1fr}
+  .vs,.qopts,.split{grid-template-columns:1fr}.vs .or{justify-self:center}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* ============================================================
+   SEM FILTRO — jogo de festa multiplayer (PC = telão, celular = controle)
+   Tempo real via Supabase Realtime (broadcast). O PC é o "dono" da sala.
+   ============================================================ */
+const SB_URL = 'https://fpebjetuejfdxshzbrmo.supabase.co';
+const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZwZWJqZXR1ZWpmZHhzaHpicm1vIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM5NzU5OTEsImV4cCI6MjEwOTU1MTk5MX0.ZWEyuWkLYd9UuIKeayecdnCvnjdK7N-eBY9QcjzM35c';
+
+/* ---------------- BANCO DE PERGUNTAS ---------------- */
+const THEMES = {
+  picante:  {label:'+18 Picante',          e:'🌶️'},
+  polemica: {label:'Polêmicas',            e:'🔥'},
+  engracada:{label:'Engraçadas',           e:'😂'},
+  role:     {label:'Rolê & Bebida',        e:'🍻'},
+  amor:     {label:'Relacionamentos',      e:'💔'},
+  geral:    {label:'Conhecimentos Gerais', e:'🧠'},
+};
+const MODES = {
+  mp:   {name:'Quem é mais provável', e:'👉', desc:'Todo mundo vota em alguém da roda'},
+  nunca:{name:'Eu nunca',             e:'🙊', desc:'Confessa se já fez — a galera vê'},
+  io:   {name:'Isso ou aquilo',       e:'⚖️', desc:'Escolhe um lado, sem ficar em cima do muro'},
+  pol:  {name:'Polêmica',             e:'🔥', desc:'Concorda ou discorda? Treta garantida'},
+  quiz: {name:'Quiz',                 e:'🧠', desc:'Acertou rápido, ganhou ponto'},
+  td:   {name:'Verdade ou desafio',   e:'🎲', desc:'Um sorteado encara — a galera julga'},
+};
+
+const DATA = {
+mp:{
+ picante:[
+  'mandar nude pra pessoa errada','já ter ficado com alguém desta roda','transar em lugar público e ser pego',
+  'ter um contato salvo com nome falso no celular','ter um OnlyFans secreto','gemer o nome errado',
+  'ter feito ménage','fingir que gozou','transar no primeiro encontro','ficar com duas pessoas na mesma festa',
+  'ter uma gaveta de brinquedinhos','mandar áudio safado bêbado às 3h','ter o fetiche mais estranho daqui',
+  'ser o mais barulhento na cama','ter "cara de santo" e ser o mais safado','ficar com o crush de um amigo',
+  'transar com o ex depois de jurar que nunca mais','mandar um "acordado(a)?" às 2 da manhã',
+  'esquecer o nome de quem pegou na noite anterior','ser pego no flagra pelos pais',
+  'ter uma pasta escondida na galeria','dar match com alguém do trabalho ou da faculdade',
+  'topar relacionamento aberto','ter um contatinho em cada bairro','pagar pra ver conteúdo +18',
+  'beijar mais gente numa única noite','transar no banheiro de uma festa','topar fazer um vídeo caseiro',
+  'curtir umas algemas','ter mais experiência do que aparenta'
+ ],
+ engracada:[
+  'morrer primeiro num filme de terror','cair no golpe do Pix','virar coach de Instagram',
+  'chorar vendo vídeo de cachorro','dormir no meio do rolê','ser preso por um motivo ridículo',
+  'falar sozinho na rua','mandar áudio de 5 minutos','ficar famoso por um meme vergonhoso',
+  'tropeçar no próprio pé em público','gastar o salário todo em iFood','esquecer o próprio aniversário',
+  'responder "kkkk" sem ter lido nada','ser expulso de um grupo da família','brigar com um atendente de telemarketing'
+ ],
+ polemica:[
+  'ser o mais falso do grupo','falar mal de alguém daqui pelas costas','trair e nunca contar',
+  'sumir do grupo quando começa a namorar','mentir nesse jogo','ler as conversas do celular do parceiro',
+  'ser o mais interesseiro','dar print de conversa e espalhar','ficar com o ex de um amigo',
+  'ser o mais ciumento','furar o rolê na última hora','fingir que não viu a mensagem'
+ ],
+ role:[
+  'dar PT antes da meia-noite','sumir da festa sem avisar ninguém','vomitar no Uber',
+  'puxar o "só mais uma" às 5h','acordar sem saber onde está','chorar bêbado falando do ex',
+  'beber o que estiver no copo dos outros','dançar em cima da mesa','entrar de penetra em festa',
+  'perder o celular no rolê'
+ ],
+ amor:[
+  'voltar com o ex','ser corno e nunca descobrir','ghostar alguém depois do terceiro encontro',
+  'casar primeiro','se divorciar primeiro','se apaixonar em uma semana','stalkear o ex às 3 da manhã',
+  'mandar textão de término','ter um crush não correspondido há anos','namorar alguém só pela aparência'
+ ]
+},
+nunca:{
+ picante:[
+  'transei dentro de um carro','mandei nude','recebi nude sem pedir','fiquei com alguém desta roda',
+  'transei na casa dos meus pais','fingi um orgasmo','fiz algo +18 em lugar público',
+  'usei brinquedinho','fiz sexo por chamada de vídeo','fiquei com duas pessoas na mesma noite',
+  'fiz ménage','transei com o ex depois do término','tive amizade colorida','fui pego no flagra',
+  'beijei alguém do mesmo sexo','tive sonho erótico com alguém desta roda','fiz strip-tease',
+  'transei no primeiro encontro','gravei vídeo íntimo','usei algema ou venda',
+  'esqueci o nome de quem fiquei','fiquei com alguém bem mais velho','dei em cima de alguém comprometido'
+ ],
+ engracada:[
+  'fingi que estava no trânsito já estando em casa','caí na rua e fingi que nada aconteceu',
+  'mandei mensagem falando mal da pessoa pra própria pessoa','fiz xixi na piscina',
+  'comi algo que caiu no chão','chorei pra me livrar de multa','dormi no ônibus e perdi o ponto',
+  'menti a idade','cantei alto achando que estava sozinho','dei like sem querer em foto antiga do crush'
+ ],
+ polemica:[
+  'li o celular de alguém escondido','traí','fui traído e perdoei','falei mal de alguém desta roda',
+  'menti pra sair de um compromisso com alguém daqui','stalkeei o ex do meu parceiro atual',
+  'fingi gostar de um presente','criei perfil fake'
+ ],
+ role:[
+  'dei PT','acordei sem lembrar a noite','bebi algo sem saber o que era','fiquei de ressaca no trabalho ou na aula',
+  'fui expulso de uma festa','dormi no chão do banheiro','liguei pro ex bêbado','misturei tudo e me arrependi'
+ ],
+ amor:[
+  'terminei por mensagem','voltei com um ex mais de uma vez','me apaixonei por amigo',
+  'disse "eu te amo" sem sentir','ghostei alguém','tive um relacionamento escondido','namorei à distância'
+ ]
+},
+io:{
+ picante:[
+  ['Sexo ruim todo dia','Sexo incrível uma vez por ano'],['Nunca mais beijar','Nunca mais transar'],
+  ['Sua mãe ver seu histórico','Seu chefe ver sua galeria'],['Sempre no escuro','Sempre com a luz acesa'],
+  ['Ménage','Relacionamento aberto'],['Gemer alto demais','Rir na hora H'],
+  ['Seus nudes vazarem','Seus áudios de bêbado vazarem'],['Ficar com alguém que beija mal','Ficar com alguém com bafo'],
+  ['Transar na praia','Transar no carro'],['Parceiro com fetiche estranho','Parceiro sem fetiche nenhum'],
+  ['Ser pego pelos pais','Pegar os pais no flagra'],['Rapidinha no banheiro da festa','Noite inteira em motel']
+ ],
+ engracada:[
+  ['Ficar sem Wi-Fi um mês','Ficar sem banho uma semana'],['Ter soluço pra sempre','Espirrar a cada 5 minutos'],
+  ['Falar tudo o que pensa','Nunca mais falar'],['Perder o celular','Perder a carteira'],
+  ['Ter cheiro de cebola','Ter voz de hélio'],['Ser sempre 10 min atrasado','Ser sempre 2 horas adiantado']
+ ],
+ polemica:[
+  ['Ser traído e saber','Ser traído e nunca saber'],['Ficar com seu ex','Ficar com o ex do seu melhor amigo'],
+  ['Ler o celular do parceiro','Parceiro ler o seu'],['Amigo rico e falso','Amigo pobre e leal'],
+  ['Contar a verdade e magoar','Mentir pra proteger']
+ ],
+ role:[
+  ['Ressaca de 2 dias','Não lembrar nada da noite'],['Open bar de cerveja quente','Open bar de vodka barata'],
+  ['Pagodão','Funk'],['Rolê em casa','Balada lotada']
+ ],
+ amor:[
+  ['Lindo e chato','Feio e engraçado'],['Ciumento demais','Nem aí pra você'],
+  ['Crush ler suas conversas','Seus pais lerem'],['Casar com o primeiro amor','Nunca casar'],
+  ['Namoro à distância','Morar junto com 1 mês']
+ ]
+},
+pol:{
+ picante:[
+  'Transar no primeiro encontro é normal','Tamanho importa','Pornô no relacionamento é traição',
+  'Mandar nude é prova de confiança','Relacionamento aberto funciona','Fingir orgasmo é aceitável',
+  'O número de pessoas que a pessoa já ficou importa','Sexo sem compromisso é melhor que namoro',
+  'Beijo em festa quando namora não é traição'
+ ],
+ polemica:[
+  'Ficar com o ex de amigo é traição','Ver o celular do parceiro é ok','Amizade entre homem e mulher não existe',
+  'Curtir foto de ex é desrespeito','Ciúme é prova de amor','Quem vai pro rolê sem o parceiro tá procurando',
+  'Ghostar é aceitável','Quem chamou pro encontro paga a conta','Melhor amigo do sexo oposto é bandeira vermelha'
+ ],
+ engracada:[
+  'Abacaxi na pizza é aceitável','Biscoito, não bolacha','Áudio de mais de 1 minuto deveria ser crime',
+  'Quem responde "k" está com raiva','Pão com ovo é refeição completa'
+ ],
+ role:[
+  'Quem bebe mais tem que pagar mais','Esquenta é melhor que a festa','Ir embora sem avisar é falta de educação'
+ ],
+ amor:[
+  'Dá pra amar duas pessoas ao mesmo tempo','Voltar com ex nunca dá certo','Senha do celular tem que ser compartilhada'
+ ]
+},
+quiz:{
+ geral:[
+  ['Qual é a capital da Austrália?',['Canberra','Sydney','Melbourne','Perth'],0],
+  ['Qual é o maior planeta do Sistema Solar?',['Júpiter','Saturno','Netuno','Terra'],0],
+  ['Quantos ossos tem o corpo de um adulto?',['206','186','226','300'],0],
+  ['Quem pintou a Mona Lisa?',['Leonardo da Vinci','Michelangelo','Van Gogh','Picasso'],0],
+  ['Qual é o maior oceano do mundo?',['Pacífico','Atlântico','Índico','Ártico'],0],
+  ['Em que ano o Brasil declarou independência?',['1822','1889','1500','1808'],0],
+  ['Qual é o menor país do mundo?',['Vaticano','Mônaco','San Marino','Malta'],0],
+  ['Quantos corações tem um polvo?',['3','1','2','8'],0],
+  ['Qual é o maior deserto do mundo?',['Antártida','Saara','Gobi','Atacama'],0],
+  ['Qual metal é líquido em temperatura ambiente?',['Mercúrio','Chumbo','Alumínio','Estanho'],0],
+  ['Machu Picchu fica em qual país?',['Peru','Bolívia','Chile','México'],0],
+  ['Quantas Copas do Mundo o Brasil já ganhou?',['5','4','6','3'],0],
+  ['Quem escreveu "Dom Casmurro"?',['Machado de Assis','José de Alencar','Clarice Lispector','Jorge Amado'],0],
+  ['Qual é o maior órgão do corpo humano?',['Pele','Fígado','Intestino','Pulmão'],0],
+  ['Qual país tem mais pirâmides?',['Sudão','Egito','México','Peru'],0],
+  ['Qual destas frutas é, botanicamente, uma baga?',['Banana','Morango','Framboesa','Maçã'],0],
+  ['Qual é o símbolo químico do ouro?',['Au','Ag','Go','Or'],0],
+  ['Quantos minutos tem um dia?',['1.440','1.240','2.400','1.040'],0],
+  ['Qual o animal terrestre mais rápido?',['Guepardo','Leão','Cavalo','Antílope'],0],
+  ['Qual é o idioma mais falado como língua nativa?',['Mandarim','Inglês','Espanhol','Hindi'],0],
+  ['Qual planeta é conhecido como planeta vermelho?',['Marte','Vênus','Mercúrio','Júpiter'],0],
+  ['Qual é a montanha mais alta do mundo?',['Everest','K2','Aconcágua','Kilimanjaro'],0]
+ ],
+ picante:[
+  ['O Kama Sutra surgiu em qual país?',['Índia','China','Japão','Egito'],0],
+  ['O Viagra foi pesquisado inicialmente para tratar o quê?',['Problemas cardíacos','Calvície','Insônia','Enxaqueca'],0],
+  ['Qual hormônio é liberado no abraço, no beijo e no orgasmo?',['Ocitocina','Insulina','Adrenalina','Cortisol'],0],
+  ['Afrodite é a deusa grega de quê?',['Amor e desejo','Guerra','Sabedoria','Colheita'],0],
+  ['Qual cidade é famosa pelo Red Light District?',['Amsterdã','Paris','Berlim','Las Vegas'],0],
+  ['Camisinhas antigas (séc. XVII) eram feitas de quê?',['Intestino de animal','Seda','Couro de cobra','Algodão'],0],
+  ['Qual animal pode ter orgasmos de até 30 minutos?',['Porco','Golfinho','Coelho','Leão'],0],
+  ['Em média, quantas calorias se queima numa transa de 30 min?',['Cerca de 100','Cerca de 1.000','Cerca de 10','Cerca de 600'],0]
+ ]
+},
+td:{
+ verdade:{
+  picante:[
+   'Qual foi a coisa mais louca que você já fez na cama?','Quem desta roda você pegaria? Fala o nome.',
+   'Qual é o seu fetiche?','Pra quem foi o último nude que você mandou?','Qual o lugar mais inusitado em que já transou?',
+   'Qual foi a sua pior ficada?','Já fingiu? Com quem?','Com quantas pessoas você já ficou?',
+   'Qual a sua fantasia que nunca realizou?','Já teve sonho erótico com alguém daqui? Quem?'
+  ],
+  engracada:[
+   'Qual foi o mico mais vergonhoso da sua vida?','Qual é a sua mania mais nojenta?',
+   'Qual foi a última coisa que você pesquisou no Google?','Qual música vergonhosa você ama?'
+  ],
+  polemica:[
+   'Já falou mal de alguém desta roda? De quem?','Quem daqui você acha mais falso?',
+   'Qual foi a maior mentira que você já contou pra alguém daqui?','Já se arrependeu de ficar com alguém daqui?'
+  ],
+  amor:[
+   'Ainda sente algo pelo ex?','Qual o motivo real do seu último término?','Quem foi o seu crush mais vergonhoso?'
+  ],
+  role:[
+   'Qual foi a sua PT mais lendária?','Já acordou ao lado de alguém sem saber quem era?'
+  ]
+ },
+ desafio:{
+  picante:[
+   'Faça uma dancinha sensual de 15 segundos','Mande um "tô pensando em você 😏" pro último contato que você conversou',
+   'Dê um selinho em alguém da roda (se a pessoa topar)','Sente no colo de alguém até a próxima rodada (se topar)',
+   'Tire uma peça de roupa (acessório conta)','Faça um elogio safado pra alguém daqui, olhando nos olhos',
+   'Sussurre algo provocante no ouvido de quem está à sua direita','Imite como você flerta com alguém'
+  ],
+  engracada:[
+   'Leia em voz alta sua última mensagem enviada no WhatsApp','Mostre as 5 últimas fotos da sua galeria',
+   'Fale com sotaque até a próxima rodada','Deixe alguém ler suas pesquisas recentes do Google',
+   'Imite alguém da roda até alguém adivinhar quem é'
+  ],
+  role:[
+   'Vira um shot (ou um copo d\'água inteiro)','Faça um brinde com discurso emocionado de 30 segundos',
+   'Deixe a pessoa à direita postar um story no seu perfil'
+  ],
+  amor:[
+   'Mande "oi sumido(a)" pro ex ou pra um crush antigo','Ligue pro seu crush e diga que sonhou com ele(a)'
+  ]
+ }
+}
+};
+const PRENDAS = ['Bebe 2 goles 🍺','Vira um shot 🥃','Fica sem falar até a próxima rodada 🤐','Faz 10 agachamentos 🍑',
+  'Conta um segredo pra roda 🤫','Deixa o grupo trocar sua foto de perfil por 24h 🖼️','Manda "oi sumido(a)" pro ex 📱'];
+const EMOJIS = ['😈','🍑','🍆','🔥','😏','🥵','💋','🍒','👅','😎','🤠','👽','🦄','🐸','🐙','🤡','👻','🍺','🌶️','💀','🥸','🐍','🦊','🍓'];
+const COLORS = ['#ff2e88','#c6ff3d','#8b5cff','#ff8a00','#22d3ee','#ffd60a','#ff5d5d','#2ee59d','#f472b6','#60a5fa','#fb923c','#a3e635'];
+
+/* ---------------- utils ---------------- */
+const $app = document.getElementById('app');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd = a => a[Math.floor(Math.random()*a.length)];
+const uid = () => Math.random().toString(36).slice(2,10);
+const shuffle = a => { a=[...a]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]} return a; };
+const store = {
+  get(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } },
+  set(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} },
+};
+const av = (p, cls='') => p ? `<span class="av ${cls}" style="--c:${p.color}">${p.emoji}</span>` : '';
+function toast(msg){ const t=document.createElement('div'); t.className='toast'; t.textContent=msg; document.body.appendChild(t); setTimeout(()=>t.remove(),2200); }
+function confetti(n=90){
+  const cols=['#ff2e88','#c6ff3d','#8b5cff','#ffd60a','#22d3ee','#ff8a00'];
+  for(let i=0;i<n;i++){ const c=document.createElement('i'); c.className='cf';
+    c.style.left=Math.random()*100+'vw'; c.style.background=rnd(cols);
+    c.style.setProperty('--x',(Math.random()*200-100)+'px'); c.style.setProperty('--rot',(Math.random()*1080)+'deg');
+    c.style.animationDuration=(1.6+Math.random()*1.6)+'s'; c.style.animationDelay=(Math.random()*.4)+'s';
+    document.body.appendChild(c); setTimeout(()=>c.remove(),4000); }
+}
+function buzz(p){ try{ navigator.vibrate && navigator.vibrate(p); }catch(e){} }
+
+/* ---------------- shared render pieces ---------------- */
+function qHead(q, players){
+  if(!q) return '';
+  const P = id => players.find(p=>p.id===id);
+  switch(q.mode){
+    case 'mp':   return `<div class="qhead"><span class="pre">Quem é mais provável de…</span><span class="main">${esc(q.text)}?</span></div>`;
+    case 'nunca':return `<div class="qhead"><span class="pre">Eu nunca…</span><span class="main">${esc(q.text)}</span></div>`;
+    case 'pol':  return `<div class="qhead"><span class="pre">🔥 Polêmica — concorda?</span><span class="main">“${esc(q.text)}”</span></div>`;
+    case 'io':   return `<div class="qhead"><span class="pre">Você prefere…</span><span class="main">${esc(q.a)} <i>ou</i> ${esc(q.b)}?</span></div>`;
+    case 'quiz': return `<div class="qhead"><span class="pre">🧠 Quiz${q.theme==='picante'?' +18':''}</span><span class="main">${esc(q.text)}</span></div>`;
+    case 'td': {
+      const t=P(q.target);
+      if(q.stage==='choose') return `<div class="qhead"><span class="pre">🎲 Verdade ou desafio</span><span class="main">Vez de <i>${esc(t?.name||'?')}</i> ${t?t.emoji:''}</span></div>`;
+      return `<div class="qhead"><span class="pre">${q.choice==='verdade'?'💬 VERDADE':'🔥 DESAFIO'} pra ${esc(t?.name||'?')}</span></div>`;
+    }
+  }
+  return '';
+}
+function resultsHTML(st){
+  const R = st.results, q = st.q, players = st.players, anon = st.anon;
+  if(!R) return '';
+  const P = id => players.find(p=>p.id===id);
+  const tags = ids => anon ? '' : ids.map(id=>{const p=P(id); return p?`<span class="ptag">${av(p,'sm')}${esc(p.name)}</span>`:''}).join('');
+  if(R.mode==='mp'){
+    if(!R.ranking.length) return `<div class="mut">Ninguém votou 😴</div>`;
+    const max = R.ranking[0].count;
+    return `<div class="res">${R.ranking.map((r,i)=>{const p=P(r.id); if(!p) return '';
+      return `<div class="bar ${R.top.includes(r.id)?'top':''} rise" style="animation-delay:${i*.08}s">
+        <div class="who">${av(p)}${esc(p.name)}${R.top.includes(r.id)?' 👑':''}</div>
+        <div class="track"><div class="fill" style="width:${Math.max(8,r.count/max*100)}%;--c:${p.color}"></div>
+          <div class="meta"><span style="color:#fff;text-shadow:0 1px 4px #000a">${r.count} voto${r.count>1?'s':''}</span>
+          <span class="vs2">${anon?'':r.voters.map(v=>av(P(v),'sm')).join('')}</span></div></div></div>`}).join('')}</div>`;
+  }
+  if(R.mode==='nunca' || R.mode==='io' || R.mode==='pol'){
+    const L = R.mode==='nunca' ? ['🔥 Já fiz','😇 Nunca'] : R.mode==='pol' ? ['👍 Concordo','👎 Discordo'] : [q.a,q.b];
+    const tot = R.a.length + R.b.length || 1;
+    const win = R.a.length===R.b.length ? -1 : (R.a.length>R.b.length?0:1);
+    return `<div class="split">${[R.a,R.b].map((ids,i)=>`<div class="col ${R.mode!=='nunca'&&win===i?'win':''} rise" style="animation-delay:${i*.1}s">
+      <h4><span>${esc(L[i])}</span><span class="mut">${ids.length}</span></h4>
+      <div class="pct" style="color:${i?'var(--vio)':'var(--pink)'}">${Math.round(ids.length/tot*100)}%</div>
+      <div class="ppl">${tags(ids)}</div></div>`).join('')}</div>`;
+  }
+  if(R.mode==='quiz'){
+    return `<div class="qopts">${q.opts.map((o,i)=>`<div class="qopt o${i} ${i===R.correct?'right':'dim'}"><span class="l">${'ABCD'[i]}</span>${esc(o)}<span class="n">${R.picks[i].length}</span></div>`).join('')}</div>
+      <div style="margin-top:14px" class="ppl">${R.right.length?`<b class="d" style="font-size:20px">Acertaram:</b> ${R.right.map((id,k)=>{const p=P(id);return p?`<span class="ptag">${av(p,'sm')}${esc(p.name)}${k===0?' ⚡':''}</span>`:''}).join(' ')}`:'<span class="mut">Ninguém acertou 💀</span>'}</div>`;
+  }
+  if(R.mode==='td'){
+    const t=P(q.target);
+    return `<div class="tdcard ${q.choice} rise" style="font-size:clamp(20px,2vw,30px);margin-bottom:14px">${esc(q.text)}</div>
+      <div class="verdict ${R.ok?'ok':'no'} pop">${R.ok?'CUMPRIU ✅':'ARREGOU 🐔'}
+      <small>${R.ok?`${esc(t?.name||'')} ganhou +2 pontos`:`Prenda pra ${esc(t?.name||'')}: ${esc(R.prenda)}`}</small></div>`;
+  }
+  return '';
+}
+
+/* =========================================================
+   HOST (PC)
+   ========================================================= */
+const params = new URLSearchParams(location.search);
+const ROOM = (params.get('sala')||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+const IS_HOST = !ROOM;
+let sb, ch, chReady=false;
+
+function connect(code, onMsg, onReady){
+  sb = supabase.createClient(SB_URL, SB_KEY, {realtime:{params:{eventsPerSecond:20}}});
+  ch = sb.channel('semfiltro-'+code, {config:{broadcast:{self:false}}});
+  ch.on('broadcast', {event: IS_HOST ? 'p' : 's'}, ({payload}) => onMsg(payload));
+  ch.subscribe(status => {
+    if(status==='SUBSCRIBED'){ chReady=true; onReady && onReady(); }
+    if(status==='CHANNEL_ERROR' || status==='TIMED_OUT' || status==='CLOSED'){ chReady=false; }
+  });
+}
+
+let S;
+function freshState(keepPlayers){
+  const code = Array.from({length:4},()=> 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*32)]).join('');
+  return {code, phase:'lobby', players:[], settings:{modes:['mp','nunca','io','pol','quiz','td'], themes:['picante','polemica','engracada','role','amor','geral'], rounds:20, time:30, anon:false},
+    round:0, q:null, answers:{}, results:null, used:{}, stats:{}, vip:null, deadlineAt:0, timeTotal:0, lastMode:null, tdTurns:{}, awards:null};
+}
+function hostInit(){
+  const saved = store.get('sf_host');
+  S = (saved && saved.S && Date.now()-saved.ts < 8*3600e3) ? saved.S : freshState();
+  connect(S.code, onPlayerMsg, pushState);
+  setInterval(hostTick, 250);
+  setInterval(pushState, 2500);
+  document.addEventListener('keydown', e=>{
+    if(e.target.tagName==='INPUT') return;
+    if(e.key===' '||e.key==='Enter'){ e.preventDefault();
+      if(S.phase==='question') reveal(); else if(S.phase==='reveal') nextRound(); }
+  });
+  hostRender();
+}
+function save(){ store.set('sf_host', {S, ts:Date.now()}); }
+function pub(){
+  let q = S.q ? {...S.q} : null;
+  if(q && S.phase==='question') delete q.correct;
+  return {code:S.code, phase:S.phase, players:S.players, round:S.round, total:S.settings.rounds, anon:S.settings.anon,
+    adult:S.settings.themes.includes('picante'), q, answered:Object.keys(S.answers),
+    timeLeft: S.deadlineAt ? Math.max(0,S.deadlineAt-Date.now()) : 0, timeTotal:S.timeTotal,
+    results: S.phase==='reveal' ? S.results : null, vip:S.vip, awards:S.awards};
+}
+function pushState(){ if(chReady) ch.send({type:'broadcast', event:'s', payload:pub()}); }
+function changed(){ save(); pushState(); hostRender(); }
+const stat = id => (S.stats[id] ||= {nunca:0,votes:0,arregao:0,contra:0,quiz:0});
+const addScore = (id,n) => { const p=S.players.find(x=>x.id===id); if(p) p.score+=n; };
+
+function onPlayerMsg(m){
+  if(!m || !m.id) return;
+  const p = S.players.find(x=>x.id===m.id);
+  switch(m.t){
+    case 'hello': pushState(); break;
+    case 'join': {
+      const name = String(m.name||'').trim().slice(0,14) || 'Anônimo';
+      const emoji = EMOJIS.includes(m.emoji) ? m.emoji : rnd(EMOJIS);
+      if(p){ p.name=name; p.emoji=emoji; }
+      else {
+        const used = S.players.map(x=>x.color);
+        S.players.push({id:m.id, name, emoji, color: COLORS.find(c=>!used.includes(c)) || rnd(COLORS), score:0});
+        if(!S.vip) S.vip = m.id;
+      }
+      changed(); break;
+    }
+    case 'start': if(m.id===S.vip && S.phase==='lobby') startGame(); break;
+    case 'next':  if(m.id===S.vip && S.phase==='reveal') nextRound(); break;
+    case 'td':    if(S.phase==='question' && S.q?.mode==='td' && S.q.stage==='choose' && m.id===S.q.target) tdChoose(m.v); break;
+    case 'answer': {
+      if(!p || S.phase!=='question' || S.answers[m.id]) return;
+      const q=S.q;
+      if(q.mode==='td' && (q.stage!=='card' || m.id===q.target)) return;
+      S.answers[m.id] = {v:m.v, t:Date.now()};
+      const expected = q.mode==='td' ? S.players.length-1 : S.players.length;
+      changed();
+      if(Object.keys(S.answers).length >= expected){
+        const key = S.round+':'+(q.stage||'');
+        setTimeout(()=>{ if(S.phase==='question' && S.round+':'+(S.q.stage||'')===key) reveal(); }, 700);
+      }
+      break;
+    }
+  }
+}
+function hostTick(){
+  if(S.phase==='question' && S.deadlineAt && Date.now()>=S.deadlineAt){
+    if(S.q.mode==='td' && S.q.stage==='choose') tdChoose(rnd(['verdade','desafio']));
+    else reveal();
+  }
+  updateTimers(S.deadlineAt, S.timeTotal);
+}
+function setDeadline(sec){ S.timeTotal = sec*1000; S.deadlineAt = Date.now()+sec*1000; }
+
+function pool(mode){
+  const th = S.settings.themes, n = S.players.length;
+  if((mode==='mp'||mode==='td') && n<2) return [];
+  if(mode==='td') return th.some(t=>(DATA.td.verdade[t]||[]).length||(DATA.td.desafio[t]||[]).length) ? [1] : [];
+  const out=[];
+  for(const t of th) (DATA[mode][t]||[]).forEach((item,i)=>out.push({id:`${mode}:${t}:${i}`, theme:t, item}));
+  return out;
+}
+function pickFrom(list){
+  let fresh = list.filter(x=>!S.used[x.id]);
+  if(!fresh.length){ list.forEach(x=>delete S.used[x.id]); fresh=list; }
+  const c = rnd(fresh); S.used[c.id]=1; return c;
+}
+function pickQuestion(){
+  const modes = S.settings.modes.filter(m=>pool(m).length);
+  if(!modes.length) return null;
+  const mode = rnd(modes.length>1 ? modes.filter(m=>m!==S.lastMode) : modes);
+  S.lastMode = mode;
+  if(mode==='td'){
+    const min = Math.min(...S.players.map(p=>S.tdTurns[p.id]||0));
+    const target = rnd(S.players.filter(p=>(S.tdTurns[p.id]||0)===min)).id;
+    S.tdTurns[target]=(S.tdTurns[target]||0)+1;
+    return {mode, target, stage:'choose', choice:null, text:null, theme:null};
+  }
+  const c = pickFrom(pool(mode)), it=c.item;
+  if(mode==='io') return {mode, theme:c.theme, a:it[0], b:it[1]};
+  if(mode==='quiz'){
+    const order = shuffle([0,1,2,3]);
+    return {mode, theme:c.theme, text:it[0], opts:order.map(i=>it[1][i]), correct:order.indexOf(it[2])};
+  }
+  return {mode, theme:c.theme, text:it};
+}
+function tdChoose(choice){
+  const th=S.settings.themes;
+  let list=[]; const build = ch => { list=[]; th.forEach(t=>(DATA.td[ch][t]||[]).forEach((x,i)=>list.push({id:`td:${ch}:${t}:${i}`, theme:t, item:x}))); };
+  build(choice); if(!list.length){ choice = choice==='verdade'?'desafio':'verdade'; build(choice); }
+  const c = pickFrom(list);
+  Object.assign(S.q, {stage:'card', choice, text:c.item, theme:c.theme});
+  S.answers={}; setDeadline(90); changed();
+}
+function startGame(){
+  if(S.players.length<2){ toast('Precisa de pelo menos 2 pessoas na roda'); return; }
+  if(!S.settings.modes.some(m=>pool(m).length)){ toast('Nenhum modo combina com os temas escolhidos'); return; }
+  S.players.forEach(p=>p.score=0); S.stats={}; S.round=0; S.tdTurns={}; S.awards=null;
+  nextRound();
+}
+function nextRound(){
+  if(S.round >= S.settings.rounds) return finish();
+  const q = pickQuestion();
+  if(!q) return finish();
+  S.round++; S.q=q; S.answers={}; S.results=null; S.phase='question';
+  setDeadline(q.mode==='td' ? 25 : q.mode==='quiz' ? Math.min(S.settings.time,20) : S.settings.time);
+  changed();
+}
+function reveal(){
+  if(S.phase!=='question') return;
+  const q=S.q, A=S.answers; let R={mode:q.mode};
+  const entries = Object.entries(A);
+  if(q.mode==='mp'){
+    const map={}; entries.forEach(([voter,a])=>{ if(S.players.some(p=>p.id===a.v)) (map[a.v] ||= []).push(voter); });
+    const ranking = Object.entries(map).map(([id,voters])=>({id,count:voters.length,voters})).sort((a,b)=>b.count-a.count);
+    const max = ranking[0]?.count||0, top = ranking.filter(r=>r.count===max&&max>0).map(r=>r.id);
+    ranking.forEach(r=>stat(r.id).votes+=r.count);
+    entries.forEach(([voter,a])=>{ if(top.includes(a.v)) addScore(voter,1); });
+    R={...R, ranking, top};
+  } else if(q.mode==='nunca' || q.mode==='io' || q.mode==='pol'){
+    const a=entries.filter(([,x])=>x.v==='a').map(([id])=>id), b=entries.filter(([,x])=>x.v==='b').map(([id])=>id);
+    if(q.mode==='nunca') a.forEach(id=>stat(id).nunca++);
+    else if(a.length!==b.length){ const [maj,min]=a.length>b.length?[a,b]:[b,a]; maj.forEach(id=>addScore(id,1)); min.forEach(id=>stat(id).contra++); }
+    R={...R, a, b};
+  } else if(q.mode==='quiz'){
+    const picks=[[],[],[],[]]; entries.forEach(([id,x])=>{ const i=Number(x.v); if(picks[i]) picks[i].push(id); });
+    const right = entries.filter(([,x])=>Number(x.v)===q.correct).sort((a,b)=>a[1].t-b[1].t).map(([id])=>id);
+    right.forEach((id,i)=>{ addScore(id, i===0?3:2); stat(id).quiz++; });
+    R={...R, picks, right, correct:q.correct};
+  } else if(q.mode==='td'){
+    const ok=entries.filter(([,x])=>x.v==='ok').length, no=entries.filter(([,x])=>x.v==='no').length;
+    const passed = ok>=no;
+    if(passed) addScore(q.target,2); else stat(q.target).arregao++;
+    R={...R, ok:passed, okN:ok, noN:no, prenda:rnd(PRENDAS)};
+  }
+  S.results=R; S.phase='reveal'; S.deadlineAt=0; changed(); confetti(60);
+}
+function finish(){
+  const P=S.players, best=(k)=>{ let m=0,w=null; P.forEach(p=>{const v=S.stats[p.id]?.[k]||0; if(v>m){m=v;w=p.id}}); return w?{id:w,v:m}:null; };
+  const aw=[];
+  const champ=[...P].sort((a,b)=>b.score-a.score)[0];
+  if(champ) aw.push({e:'👑',t:'Rei/Rainha da noite',id:champ.id,s:`${champ.score} pontos`});
+  let x;
+  if(x=best('nunca'))  aw.push({e:'🔥',t:'Mais rodado(a)',id:x.id,s:`${x.v} "eu já" confessados`});
+  if(x=best('votes'))  aw.push({e:'🎯',t:'Alvo da galera',id:x.id,s:`${x.v} votos no "mais provável"`});
+  if(x=best('arregao'))aw.push({e:'🐔',t:'Arregão(ona)',id:x.id,s:`arregou ${x.v}x`});
+  if(x=best('contra')) aw.push({e:'🙃',t:'Do contra',id:x.id,s:`ficou na minoria ${x.v}x`});
+  if(x=best('quiz'))   aw.push({e:'🧠',t:'Gênio da roda',id:x.id,s:`${x.v} acertos no quiz`});
+  S.awards=aw; S.phase='final'; S.q=null; S.deadlineAt=0; changed(); confetti(160);
+}
+
+/* ---------- host views ---------- */
+function joinURL(){ return location.origin + location.pathname + '?sala=' + S.code; }
+function qrSVG(text){
+  try{ const qr = qrcode(0,'M'); qr.addData(text); qr.make(); return qr.createSvgTag({cellSize:8, margin:0, scalable:true}); }
+  catch(e){ return '<div style="color:#000">QR indisponível</div>'; }
+}
+function hostRender(){
+  if(S.phase==='lobby') $app.innerHTML = hostLobby();
+  else if(S.phase==='final') $app.innerHTML = hostFinal();
+  else $app.innerHTML = hostGame();
+  updateTimers(S.deadlineAt, S.timeTotal);
+}
+function hostLobby(){
+  const s=S.settings, n=S.players.length;
+  return `<div class="host">
+  <header class="top"><div class="logo">SEM<span>FILTRO</span><small>+18</small></div><div class="sp"></div>
+    <button class="ghost" data-a="newroom">↻ Nova sala</button></header>
+  <div class="lobby">
+    <section class="card joincard">
+      <div class="step">📱 Aponta a câmera e entra</div>
+      ${/^https?:$/.test(location.protocol) && !/^(localhost|127\.)/.test(location.hostname)
+        ? `<div class="qr">${qrSVG(joinURL())}</div>`
+        : `<div class="warn18" style="text-align:left;display:block;line-height:1.5">⚠️ <b>O jogo está aberto como arquivo no PC</b>, então o QR não funciona no celular.<br>Abra pelo link publicado (ex.: GitHub Pages) para o QR levar à sala.</div>`}
+      <div class="roomcode"><small>código da sala</small>${S.code}</div>
+      <div class="url">${esc(joinURL())}</div>
+    </section>
+    <section class="setup">
+      <div class="sec"><h3>Na roda <em>${n} ${n===1?'pessoa':'pessoas'} · clique pra remover</em></h3>
+        <div class="plist">${n ? S.players.map(p=>`<span class="pchip">${av(p)}${esc(p.name)}${p.id===S.vip?' <span class="crown" title="VIP: controla pelo celular">👑</span>':''}<button data-a="kick" data-v="${p.id}" title="Remover">✕</button></span>`).join('')
+          : `<div class="empty"><span style="font-size:28px">👀</span> Ninguém ainda… escaneia o QR com o celular de cada um.</div>`}</div></div>
+      <div class="sec"><h3>Modos de jogo <em>sorteados a cada rodada</em></h3>
+        <div class="modes">${Object.entries(MODES).map(([k,m])=>`<button class="mode ${s.modes.includes(k)?'on':''}" data-a="mode" data-v="${k}"><span class="e">${m.e}</span><b>${m.name}</b><i>${m.desc}</i></button>`).join('')}</div></div>
+      <div class="sec"><h3>Temas</h3>
+        <div class="chips">${Object.entries(THEMES).map(([k,t])=>`<button class="chip ${s.themes.includes(k)?'on':''} ${k==='geral'?'g':''}" data-a="theme" data-v="${k}">${t.e} ${t.label}</button>`).join('')}</div></div>
+      <div class="optrow">
+        <div><div class="lbl">Rodadas</div><div class="seg">${[10,15,20,30,50].map(r=>`<button class="${s.rounds===r?'on':''}" data-a="rounds" data-v="${r}">${r}</button>`).join('')}</div></div>
+        <div><div class="lbl">Tempo por pergunta</div><div class="seg">${[20,30,45,60].map(r=>`<button class="${s.time===r?'on':''}" data-a="time" data-v="${r}">${r}s</button>`).join('')}</div></div>
+        <div><div class="lbl">Votos</div><button class="tog ${s.anon?'on':''}" data-a="anon"><span class="sw"></span>${s.anon?'Anônimos 🕶️':'Revelados 👀'}</button></div>
+      </div>
+      ${s.themes.includes('picante')?`<div class="warn18">🌶️ Tema +18 ligado: só para maiores de idade. Cada jogador confirma a idade ao entrar.</div>`:''}
+      <div class="startbar"><button class="btn big pink" data-a="start" ${n<2?'disabled':''}>Começar o jogo 🔥</button>
+        <span class="mut">${n<2?'Precisa de pelo menos 2 pessoas':'O VIP 👑 também pode começar e avançar pelo celular'}</span></div>
+    </section>
+  </div></div>`;
+}
+function gameTop(){
+  const q=S.q, m=MODES[q.mode], th=q.theme?THEMES[q.theme]:null;
+  return `<div class="gtop"><div class="logo" style="font-size:24px">SEM<span>FILTRO</span></div>
+    <span class="pill">Rodada ${S.round}/${S.settings.rounds}</span>
+    <span class="pill hot">${m.e} ${m.name}</span>${th?`<span class="pill">${th.e} ${th.label}</span>`:''}
+    <div class="sp"></div><span class="pill">Sala ${S.code}</span><button class="ghost" data-a="end">Encerrar</button></div>`;
+}
+function ringHTML(){ return `<div class="ring" data-ring><svg viewBox="0 0 100 100"><circle class="bgc" cx="50" cy="50" r="44"/><circle class="fg" cx="50" cy="50" r="44" stroke-dasharray="276.5" stroke-dashoffset="0"/></svg><span data-sec></span></div>`; }
+function hostGame(){
+  const q=S.q, P=id=>S.players.find(p=>p.id===id);
+  if(S.phase==='reveal'){
+    const last = S.round>=S.settings.rounds;
+    return `<div class="host">${gameTop()}<div class="stage">
+      ${qHead(q,S.players)}
+      <div>${resultsHTML({...pub(), results:S.results, q})}</div>
+      <div class="hctrl"><span class="kbd">Espaço = próxima · o VIP 👑 também avança pelo celular</span><div class="sp"></div>
+        <button class="btn big ${last?'yel':''}" data-a="next">${last?'Ver o resultado final 🏆':'Próxima rodada ▶'}</button></div>
+    </div></div>`;
+  }
+  let body='';
+  if(q.mode==='io') body=`<div class="vs"><div class="side a pop">${esc(q.a)}</div><div class="or">OU</div><div class="side b pop" style="animation-delay:.1s">${esc(q.b)}</div></div>`;
+  if(q.mode==='quiz') body=`<div class="qopts">${q.opts.map((o,i)=>`<div class="qopt o${i} pop" style="animation-delay:${i*.06}s"><span class="l">${'ABCD'[i]}</span>${esc(o)}</div>`).join('')}</div>`;
+  if(q.mode==='td'){
+    const t=P(q.target);
+    body = q.stage==='choose'
+      ? `<div class="tdbig">${av(t,'lg')}<div class="d" style="font-size:30px">está escolhendo no celular… <span class="mut">verdade ou desafio?</span></div></div>`
+      : `<div class="tdcard ${q.choice} pop">${esc(q.text)}</div><div class="mut" style="font-size:20px">A galera vota no celular: cumpriu ✅ ou arregou 🐔?</div>`;
+  }
+  const voters = q.mode==='td' ? (q.stage==='card' ? S.players.filter(p=>p.id!==q.target) : []) : S.players;
+  const done = Object.keys(S.answers).length;
+  return `<div class="host">${gameTop()}<div class="stage">
+    <div class="qrow">${qHead(q,S.players)}${ringHTML()}</div>
+    ${body}
+    ${voters.length?`<div class="answered"><span class="count">${done}/${voters.length} responderam</span>${voters.map(p=>`<span class="av ${S.answers[p.id]?'done':''}" style="--c:${p.color}" title="${esc(p.name)}">${p.emoji}</span>`).join('')}</div>`:''}
+    <div class="hctrl"><button class="ghost" data-a="skip">Pular pergunta</button><div class="sp"></div>
+      ${q.mode==='td'&&q.stage==='choose'?'':`<button class="btn vio" data-a="reveal">Revelar agora</button>`}</div>
+  </div></div>`;
+}
+function podiumHTML(players){
+  const sorted=[...players].sort((a,b)=>b.score-a.score);
+  const order=[sorted[1],sorted[0],sorted[2]], H=[150,220,110], C=['var(--cyan)','var(--yel)','var(--ora)'], N=['2','1','3'];
+  return {sorted, html:`<div class="podium">${order.map((p,i)=>p?`<div class="pod">${av(p,'lg')}<b>${esc(p.name)}</b><span class="pts">${p.score} pts</span><div class="blk" style="height:${H[i]}px;background:${C[i]};animation-delay:${[.3,.6,0][i]}s">${N[i]}</div></div>`:'').join('')}</div>`};
+}
+function awardsHTML(aw, players){
+  return `<div class="awards">${(aw||[]).map((a,i)=>{const p=players.find(x=>x.id===a.id); return p?`<div class="award rise" style="animation-delay:${.5+i*.1}s"><span class="e">${a.e}</span><div><b>${a.t}</b>${esc(p.name)} ${p.emoji}<br><span>${esc(a.s)}</span></div></div>`:''}).join('')}</div>`;
+}
+function hostFinal(){
+  const {sorted, html} = podiumHTML(S.players);
+  return `<div class="host"><header class="top"><div class="logo">SEM<span>FILTRO</span></div><div class="sp"></div>
+    <button class="ghost" data-a="newroom">↻ Nova sala</button></header>
+    <h1 style="text-align:center;font-size:clamp(40px,5vw,72px)">Fim de jogo 🏆</h1>
+    ${html}
+    ${sorted.length>3?`<div class="rank" style="max-width:520px;margin:0 auto 30px">${sorted.slice(3).map((p,i)=>`<div class="r"><span class="n">${i+4}º</span>${av(p,'sm')}${esc(p.name)}<span class="s">${p.score} pts</span></div>`).join('')}</div>`:''}
+    <h2 style="margin-bottom:14px">Prêmios da noite</h2>${awardsHTML(S.awards,S.players)}
+    <div style="display:flex;justify-content:center;margin-top:34px"><button class="btn big pink" data-a="again">Jogar de novo 🔁</button></div></div>`;
+}
+function hostAction(a,v){
+  const s=S.settings;
+  switch(a){
+    case 'mode': s.modes = s.modes.includes(v) ? s.modes.filter(x=>x!==v) : [...s.modes,v]; break;
+    case 'theme': s.themes = s.themes.includes(v) ? s.themes.filter(x=>x!==v) : [...s.themes,v]; break;
+    case 'rounds': s.rounds=+v; break;
+    case 'time': s.time=+v; break;
+    case 'anon': s.anon=!s.anon; break;
+    case 'kick': S.players=S.players.filter(p=>p.id!==v); if(S.vip===v) S.vip=S.players[0]?.id||null; break;
+    case 'start': return startGame();
+    case 'reveal': return reveal();
+    case 'skip': S.phase='reveal'; return nextRound();
+    case 'next': return nextRound();
+    case 'end': if(confirm('Encerrar o jogo e ver o resultado?')) return finish(); return;
+    case 'again': S.phase='lobby'; S.round=0; S.q=null; S.results=null; S.awards=null; S.players.forEach(p=>p.score=0); break;
+    case 'newroom':
+      if(!confirm('Criar uma sala nova? Todo mundo vai precisar escanear de novo.')) return;
+      store.set('sf_host',null); location.reload(); return;
+  }
+  changed();
+}
+
+/* =========================================================
+   JOGADOR (CELULAR)
+   ========================================================= */
+let ME = store.get('sf_me') || {id:uid(), name:'', emoji:rnd(EMOJIS)};
+store.set('sf_me', ME);
+let ST=null, lastSig='', sentKey=null, localDeadline=0, localTotal=0, prevPhaseKey='', joinDraft={name:ME.name, emoji:ME.emoji, adult:false};
+
+function send(t, extra={}){ if(chReady) ch.send({type:'broadcast', event:'p', payload:{t, id:ME.id, ...extra}}); }
+function playerInit(){
+  plRender();
+  connect(ROOM, onState, ()=>{
+    send('hello');
+    if(store.get('sf_joined')===ROOM && ME.name) send('join',{name:ME.name, emoji:ME.emoji});
+  });
+  setTimeout(()=>{ if(!ST) plRender(); }, 6000);
+  setInterval(()=>updateTimers(localDeadline, localTotal), 250);
+  setInterval(()=>{ if(chReady && !ST) send('hello'); }, 3000);
+}
+function joined(){ return ST && ST.players.some(p=>p.id===ME.id); }
+function onState(st){
+  const wasJoined = joined();
+  ST = st; localDeadline = st.timeLeft ? Date.now()+st.timeLeft : 0; localTotal = st.timeTotal;
+  const phaseKey = st.phase+':'+st.round+':'+(st.q?.stage||'');
+  if(phaseKey!==prevPhaseKey){
+    if(st.phase==='question') buzz(60);
+    if(st.phase==='reveal' || st.phase==='final'){ buzz([40,60,40]); if(joined()) confetti(st.phase==='final'?120:40); }
+    prevPhaseKey = phaseKey;
+  }
+  const {timeLeft, ...rest} = st;
+  const sig = JSON.stringify(rest)+'|'+joined();
+  if(sig===lastSig) return;
+  lastSig = sig;
+  if(!wasJoined && !joined() && document.querySelector('[data-join]')) { // não apaga o formulário enquanto digita
+    const c=document.getElementById('pcount'); if(c) c.textContent = st.players.length; return;
+  }
+  plRender();
+}
+function myP(){ return ST?.players.find(p=>p.id===ME.id); }
+function pbar(){
+  const p=myP();
+  return `<div class="pbar"><div class="logo">SEM<span>FILTRO</span></div><div class="sp"></div>
+    ${p?`<div class="me">${av(p,'sm')}<span>${esc(p.name)}</span><span class="sc">${p.score}</span></div>`:''}</div>`;
+}
+function plRender(){
+  if(!ST){
+    $app.innerHTML = `<div class="pl">${pbar()}<div class="wait"><div class="big">📡</div><h2>Procurando a sala ${esc(ROOM)}…</h2>
+      <p class="mut">Deixa a tela do jogo aberta no PC. Se demorar, escaneia o QR de novo.</p></div></div>`;
+    return;
+  }
+  if(!joined()) return plJoin();
+  const st=ST;
+  let html = `<div class="pl">${pbar()}`;
+  if(st.phase==='lobby') html += plLobby();
+  else if(st.phase==='question') html += plQuestion();
+  else if(st.phase==='reveal') html += plReveal();
+  else if(st.phase==='final') html += plFinal();
+  $app.innerHTML = html + '</div>';
+  updateTimers(localDeadline, localTotal);
+}
+function plJoin(){
+  const d=joinDraft;
+  $app.innerHTML = `<div class="pl" data-join>${pbar()}
+    <div class="hero"><h1>Bora jogar? 🔥</h1><p>Sala <b>${esc(ROOM)}</b> · <span id="pcount">${ST.players.length}</span> na roda</p></div>
+    <input class="field" id="nm" maxlength="14" placeholder="Seu nome ou apelido" value="${esc(d.name)}" autocomplete="off">
+    <div><div class="lbl" style="text-align:center">Escolhe seu avatar</div>
+    <div class="egrid">${EMOJIS.map(e=>`<button class="${e===d.emoji?'on':''}" data-a="emoji" data-v="${e}">${e}</button>`).join('')}</div></div>
+    <label class="check"><input type="checkbox" id="ad" ${d.adult?'checked':''}><span>Tenho 18 anos ou mais e topo perguntas picantes, polêmicas e +18.</span></label>
+    <div class="foot"><button class="btn big pink full" data-a="join">Entrar na roda</button></div></div>`;
+  const nm=document.getElementById('nm'); nm.addEventListener('input',()=>joinDraft.name=nm.value);
+  document.getElementById('ad').addEventListener('change',e=>joinDraft.adult=e.target.checked);
+}
+function plLobby(){
+  const isVip = ST.vip===ME.id;
+  return `<div class="wait"><div class="big">${myP().emoji}</div><h2>Você tá dentro!</h2>
+    <p class="mut">${ST.players.length} na roda. ${isVip?'Você é o <b>VIP 👑</b>: pode começar e avançar as rodadas daqui.':'Esperando o jogo começar…'}</p>
+    <div class="answered" style="justify-content:center">${ST.players.map(p=>av(p)).join('')}</div></div>
+    ${isVip?`<div class="foot"><button class="btn big full" data-a="start" ${ST.players.length<2?'disabled':''}>${ST.players.length<2?'Esperando mais gente…':'Começar o jogo 🔥'}</button></div>`:''}`;
+}
+function qKey(){ return ST.round+':'+(ST.q?.stage||''); }
+function plQuestion(){
+  const q=ST.q, me=ME.id, key=qKey();
+  const answered = ST.answered.includes(me) || sentKey===key;
+  const P=id=>ST.players.find(p=>p.id===id);
+  let out = `<div class="ptimer" data-ptimer><i></i></div><div class="qcard rise">${qHead(q,ST.players)}</div>`;
+  if(q.mode==='td'){
+    const t=P(q.target);
+    if(q.stage==='choose'){
+      if(q.target===me) return out+`<div class="headline neu pop">É a sua vez! 😈</div><div class="opts">
+        <button class="pbtn huge" style="background:var(--cyan)" data-a="td" data-v="verdade">💬 Verdade</button>
+        <button class="pbtn huge" style="background:var(--pink);color:#fff" data-a="td" data-v="desafio">🔥 Desafio</button></div>`;
+      return out+`<div class="wait"><div class="big">${t?.emoji||'🎲'}</div><h2>${esc(t?.name)} tá escolhendo…</h2><p class="mut">verdade ou desafio? 👀</p></div>`;
+    }
+    out += `<div class="tdcard ${q.choice} pop" style="font-size:26px;padding:22px">${esc(q.text)}</div>`;
+    if(q.target===me) return out+`<div class="sent"><b>Sua vez! 🎤</b><p class="mut">Cumpre na frente da galera. Eles vão julgar se você arregou.</p></div>`;
+    if(answered) return out+waitSent();
+    return out+`<div class="opts grid"><button class="pbtn huge" style="background:var(--lime)" data-a="ans" data-v="ok">✅ Cumpriu</button>
+      <button class="pbtn huge" style="background:var(--pink);color:#fff" data-a="ans" data-v="no">🐔 Arregou</button></div>`;
+  }
+  if(answered) return out+waitSent();
+  if(q.mode==='mp') out += `<div class="opts grid">${ST.players.map(p=>`<button class="pbtn player" style="--c:${p.color}" data-a="ans" data-v="${p.id}">${av(p,'sm')}${esc(p.name)}${p.id===me?' <span class="mut">(eu)</span>':''}</button>`).join('')}</div>`;
+  if(q.mode==='nunca') out += `<div class="opts"><button class="pbtn huge" style="background:var(--pink);color:#fff" data-a="ans" data-v="a">🔥 Eu já fiz</button>
+    <button class="pbtn huge" style="background:var(--lime)" data-a="ans" data-v="b">😇 Nunca</button></div>`;
+  if(q.mode==='pol') out += `<div class="opts grid"><button class="pbtn huge" style="background:var(--lime)" data-a="ans" data-v="a">👍 Concordo</button>
+    <button class="pbtn huge" style="background:var(--pink);color:#fff" data-a="ans" data-v="b">👎 Discordo</button></div>`;
+  if(q.mode==='io') out += `<div class="opts"><button class="pbtn huge" style="background:var(--pink);color:#fff" data-a="ans" data-v="a">${esc(q.a)}</button>
+    <button class="pbtn huge" style="background:var(--vio);color:#fff" data-a="ans" data-v="b">${esc(q.b)}</button></div>`;
+  if(q.mode==='quiz') out += `<div class="opts">${q.opts.map((o,i)=>`<button class="pbtn o${i}" data-a="ans" data-v="${i}"><span class="l">${'ABCD'[i]}</span>${esc(o)}</button>`).join('')}</div>`;
+  return out;
+}
+function waitSent(){
+  const q=ST.q, voters = q.mode==='td' ? ST.players.filter(p=>p.id!==q.target) : ST.players;
+  const n = ST.answered.length;
+  return `<div class="sent pop"><b>✓ Resposta enviada</b><span class="mut">${n}/${voters.length} responderam · olha o telão 👀</span>
+    <div class="answered">${voters.map(p=>`<span class="av sm ${ST.answered.includes(p.id)?'done':''}" style="--c:${p.color}">${p.emoji}</span>`).join('')}</div></div>`;
+}
+function plHeadline(){
+  const R=ST.results, me=ME.id, q=ST.q;
+  if(!R) return '';
+  if(R.mode==='mp'){
+    if(R.top.includes(me)) return `<div class="headline bad pop">😳 A galera escolheu VOCÊ!</div>`;
+    return `<div class="headline neu pop">${R.ranking.length?'Veredito da galera 👇':'Ninguém votou 😴'}</div>`;
+  }
+  if(R.mode==='nunca'){ const n=R.a.length; return `<div class="headline ${R.a.includes(me)?'bad':'neu'} pop">${n===0?'Ninguém já fez 😇':n===1?'Só 1 pessoa já fez 👀':`${n} pessoas já fizeram 🔥`}</div>`; }
+  if(R.mode==='io'||R.mode==='pol'){
+    const mine = R.a.includes(me)?'a':R.b.includes(me)?'b':null;
+    if(!mine || R.a.length===R.b.length) return `<div class="headline neu pop">${R.a.length===R.b.length?'Empate! Treta total 🤝':'Você não votou 😴'}</div>`;
+    const maj = R.a.length>R.b.length?'a':'b';
+    return mine===maj ? `<div class="headline good pop">Você tá com a maioria +1 ✅</div>` : `<div class="headline bad pop">Você foi do contra 🙃</div>`;
+  }
+  if(R.mode==='quiz'){
+    const i=R.right.indexOf(me);
+    return i>=0 ? `<div class="headline good pop">Acertou! +${i===0?3:2} ${i===0?'⚡ mais rápido':''}</div>` : `<div class="headline bad pop">Errou 😬</div>`;
+  }
+  if(R.mode==='td'){ return q.target===me ? (R.ok?`<div class="headline good pop">Cumpriu! +2 🔥</div>`:`<div class="headline bad pop">Arregou 🐔 ${esc(R.prenda)}</div>`) : `<div class="headline neu pop">Veredito 👇</div>`; }
+  return '';
+}
+function plReveal(){
+  const isVip = ST.vip===ME.id, last=ST.round>=ST.total;
+  return `${plHeadline()}<div class="qcard">${qHead(ST.q,ST.players)}</div><div>${resultsHTML(ST)}</div>
+    <div class="foot">${isVip?`<button class="btn big full ${last?'yel':''}" data-a="next">${last?'Ver resultado final 🏆':'Próxima ▶'}</button>`:`<p class="mut" style="text-align:center">Rodada ${ST.round}/${ST.total} · esperando a próxima…</p>`}</div>`;
+}
+function plFinal(){
+  const sorted=[...ST.players].sort((a,b)=>b.score-a.score), pos=sorted.findIndex(p=>p.id===ME.id)+1;
+  const mine=(ST.awards||[]).filter(a=>a.id===ME.id);
+  return `<div class="headline ${pos===1?'good':'neu'} pop">${pos===1?'Você ganhou! 👑':`Você ficou em ${pos}º`}</div>
+    ${mine.length?`<div class="awards">${mine.map(a=>`<div class="award"><span class="e">${a.e}</span><div><b>${a.t}</b><span>${esc(a.s)}</span></div></div>`).join('')}</div>`:''}
+    <div class="rank">${sorted.map((p,i)=>`<div class="r ${p.id===ME.id?'mine':''}"><span class="n">${i+1}º</span>${av(p,'sm')}${esc(p.name)}<span class="s">${p.score}</span></div>`).join('')}</div>
+    <h3>Prêmios da noite</h3>${awardsHTML(ST.awards,ST.players)}`;
+}
+function playerAction(a,v){
+  switch(a){
+    case 'emoji': joinDraft.emoji=v; document.querySelectorAll('.egrid button').forEach(b=>b.classList.toggle('on',b.dataset.v===v)); break;
+    case 'join': {
+      const name=(document.getElementById('nm')?.value||'').trim();
+      if(!name){ toast('Coloca seu nome 😉'); return; }
+      if(!document.getElementById('ad')?.checked){ toast('Confirma que você tem 18+'); return; }
+      ME={...ME, name, emoji:joinDraft.emoji}; store.set('sf_me',ME); store.set('sf_joined',ROOM);
+      send('join',{name, emoji:ME.emoji}); buzz(30);
+      const b=document.querySelector('[data-a="join"]'); if(b){ b.textContent='Entrando…'; b.disabled=true; }
+      setTimeout(()=>{ if(!joined()){ const b=document.querySelector('[data-a="join"]'); if(b){b.disabled=false;b.textContent='Entrar na roda';} toast('Não conectou, tenta de novo'); } },5000);
+      break;
+    }
+    case 'ans': sentKey=qKey(); send('answer',{v}); buzz(25); plRender(); break;
+    case 'td': sentKey=qKey(); send('td',{v}); buzz(25); break;
+    case 'next': send('next'); break;
+    case 'start': send('start'); break;
+  }
+}
+
+/* ---------------- timers ---------------- */
+function updateTimers(deadline, total){
+  const left = deadline ? Math.max(0, deadline-Date.now()) : 0, frac = total ? left/total : 0;
+  const ring=document.querySelector('[data-ring]');
+  if(ring){ ring.querySelector('.fg').setAttribute('stroke-dashoffset', 276.5*(1-frac));
+    ring.querySelector('[data-sec]').textContent = Math.ceil(left/1000); ring.classList.toggle('low', left<6000); }
+  const pt=document.querySelector('[data-ptimer]');
+  if(pt){ pt.querySelector('i').style.width=(frac*100)+'%'; pt.classList.toggle('low', left<6000); }
+}
+
+/* ---------------- boot ---------------- */
+document.addEventListener('click', e=>{
+  const el=e.target.closest('[data-a]'); if(!el || el.disabled) return;
+  (IS_HOST ? hostAction : playerAction)(el.dataset.a, el.dataset.v);
+});
+if(typeof supabase==='undefined'){ $app.innerHTML='<div class="pl"><div class="wait"><div class="big">⚠️</div><h2>Sem conexão</h2><p class="mut">Verifique a internet e recarregue.</p></div></div>'; }
+else IS_HOST ? hostInit() : playerInit();
+</script>
+</body>
+</html>

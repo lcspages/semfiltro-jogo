@@ -161,6 +161,22 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .range{width:100%;height:44px;accent-color:var(--lime)}
 .pset{display:flex;flex-direction:column;gap:8px;padding:16px;border-radius:22px;background:var(--card);border:1px solid var(--line)}
 .pset h3{font-size:20px}.pset .lbl{margin:8px 0 0}.pset .chip{padding:9px 13px;font-size:14px}
+.forcabox{display:flex;align-items:center;gap:28px;flex-wrap:wrap}
+.hang{width:clamp(140px,16vw,230px);height:auto;stroke:#fff;stroke-width:6;stroke-linecap:round;fill:none}
+.hang .gal{stroke:#ffffff55}.hang .man{stroke:var(--lime)}.hang .man.dead{stroke:var(--pink)}
+.forcabox.sm{justify-content:center;gap:12px}.forcabox.sm .hang{width:110px}
+.mask{display:flex;flex-wrap:wrap;gap:8px}
+.mask span{min-width:clamp(30px,3.4vw,58px);padding-bottom:4px;border-bottom:5px solid #fff;text-align:center;font:800 clamp(30px,3.6vw,64px)/1.1 'Bricolage Grotesque';color:var(--lime)}
+.mask span.blank{border-color:#ffffff60}.mask .sp{border:0;min-width:18px}
+.pl .mask{justify-content:center;gap:5px}.pl .mask span{min-width:22px;font-size:26px;border-bottom-width:3px}
+.usedl{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
+.usedl span{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;font:800 18px 'Bricolage Grotesque'}
+.usedl .ok{background:var(--lime);color:#12081d}.usedl .no{background:var(--pink);text-decoration:line-through}
+.kb{display:grid;grid-template-columns:repeat(10,1fr);gap:5px}
+.kb button{aspect-ratio:.82;border-radius:9px;background:var(--card2);font:800 18px 'Bricolage Grotesque';box-shadow:0 3px 0 #0006}
+.kb button:active{transform:translateY(2px)}
+.kb button.ok{background:var(--lime);color:#12081d;opacity:.55}.kb button.no{background:var(--pink);opacity:.4}
+.fword{display:flex;gap:8px}.fword .field{font-size:17px;padding:12px}
 /* results (shared) */
 .res{display:flex;flex-direction:column;gap:12px}
 .bar{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center}
@@ -284,6 +300,7 @@ const MODES = {
   quiz: {name:'Quiz',                 e:'🧠', desc:'Conhecimentos gerais: Brasil, animais, escola e vida'},
   td:   {name:'Verdade ou desafio',   e:'🎲', desc:'Um sorteado encara — a galera julga'},
   imp:  {name:'Impostor',             e:'🤫', desc:'Todos sabem a palavra, menos o impostor (que só tem uma dica)'},
+  forca:{name:'Forca',                e:'🔤', desc:'Todo mundo chuta letras no celular; 6 erros e enforcou'},
   tm:   {name:'Termômetro',           e:'🌡️', desc:'Um dá a dica, a galera acerta o ponto na escala'},
   chute:{name:'Chute certo',          e:'🎯', desc:'Ganha quem chutar o número mais perto'},
 };
@@ -645,6 +662,7 @@ function qHead(q, players){
     case 'io':   return `<div class="qhead"><span class="pre">Você prefere…</span><span class="main">${esc(q.a)} <i>ou</i> ${esc(q.b)}?</span></div>`;
     case 'quiz': return `<div class="qhead"><span class="pre">🧠 Quiz${q.cat?' · '+esc(q.cat):''}</span><span class="main">${esc(q.text)}</span></div>`;
     case 'imp': { const th=DATA.imp[q.impTheme]; const o=q.last&&q.last.outId?P(q.last.outId):null; return `<div class="qhead"><span class="pre">🤫 Impostor · tema ${th.e} ${th.l} · votação ${q.turn||1}</span><span class="main">${q.stage==='talk'?'Cada um fala UMA palavra sobre a palavra secreta':q.stage==='vote'?'Quem é o impostor?':q.stage==='out'?(o?`${esc(o.name)} saiu… e NÃO era o impostor 😬`:'Empate! Ninguém saiu'):'Fim da partida do impostor'}</span></div>`; }
+    case 'forca': { const t=DATA.imp[q.cat]; return `<div class="qhead"><span class="pre">🔤 Forca · dica: ${t.e} ${t.l} · ${[...(q.word||q.mask.join(''))].filter(c=>c!==' ').length} letras</span><span class="main">Descubram a palavra</span></div>`; }
     case 'tm': { const ps=P(q.psychic); return `<div class="qhead"><span class="pre">🌡️ Termômetro · dica de ${esc(ps?.name||'?')}</span><span class="main">${q.stage==='clue'?`${esc(ps?.name||'?')} está pensando numa dica…`:`“${esc(q.clue)}”`}</span></div>`; }
     case 'crime': return `<div class="qhead"><span class="pre">🕵️ Caso: ${esc(q.title)}</span><span class="main">Quem é o culpado?</span></div>`;
     case 'chute': return `<div class="qhead"><span class="pre">🎯 Chute certo — quem chegar mais perto ganha</span><span class="main">${esc(q.text)}</span></div>`;
@@ -704,6 +722,11 @@ function resultsHTML(st){
       ${q.out.length?`<div class="answered" style="margin-top:12px"><span class="count">Eliminados inocentes:</span>${q.out.map(id=>{const p=P(id);return p?`<span class="ptag">${av(p,'sm')}${esc(p.name)} 💀</span>`:''}).join('')}</div>`:''}
       <div class="res" style="margin-top:12px">${R.ranking.map(r=>{const p=P(r.id); return p?`<div class="bar ${r.id===q.impostor?'top':''}"><div class="who">${av(p)}${esc(p.name)}${r.id===q.impostor?' 🤫':''}</div><div class="track"><div class="fill" style="width:${Math.max(8,r.count/max*100)}%;--c:${p.color}"></div><div class="meta"><span style="color:#fff;text-shadow:0 1px 4px #000a">${r.count} voto${r.count>1?'s':''}</span><span class="vs2">${anon?'':r.voters.map(v=>av(P(v),'sm')).join('')}</span></div></div></div>`:''}).join('')}</div>`;
   }
+  if(R.mode==='forca'){
+    const by=P(R.by);
+    return `<div class="forcabox">${forcaSVG(q.errors)}<div>${maskHTML(q)}</div></div>
+      <div class="verdict ${R.solved?'ok':'no'} pop" style="margin-top:14px">${R.solved?`${esc(by?.name||'')} matou a palavra! 🎯`:'ENFORCADOS 💀'}<small>${R.solved?'':'Ninguém descobriu a tempo'}</small></div>`;
+  }
   if(R.mode==='tm'){
     const marks = R.guesses.map(o=>{const p=P(o.id); return {x:o.g, html:p?av(p,'sm'):''}});
     return scaleHTML(q, marks, q.target) + `<div class="rank" style="margin-top:14px">${R.guesses.map((o,i)=>{const p=P(o.id); return p?`<div class="r ${o.pts?'mine':''}"><span class="n">${i+1}º</span>${av(p,'sm')}${esc(p.name)}<span class="s">${o.pts?`+${o.pts}`:'<span class="mut">longe 😬</span>'}</span></div>`:''}).join('')||'<span class="mut">Ninguém chutou 😴</span>'}</div>
@@ -749,13 +772,14 @@ function connect(code, onMsg, onReady){
 let S;
 function freshState(keepPlayers){
   const code = Array.from({length:4},()=> 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*32)]).join('');
-  return {code, phase:'lobby', players:[], settings:{modes:['mp','nunca','io','pol','quiz','td','imp','tm','chute'], impTheme:'mix', themes:['pesado','picante'], rounds:20, time:30, anon:false},
-    round:0, q:null, answers:{}, results:null, used:{}, stats:{}, vip:null, deadlineAt:0, timeTotal:0, lastMode:null, tdTurns:{}, awards:null, v2:1, v3:1, v4:1, tmTurns:{}};
+  return {code, phase:'lobby', players:[], settings:{modes:['mp','nunca','io','pol','quiz','td','imp','tm','forca','chute'], impTheme:'mix', themes:['pesado','picante'], rounds:20, time:30, anon:false},
+    round:0, q:null, answers:{}, results:null, used:{}, stats:{}, vip:null, deadlineAt:0, timeTotal:0, lastMode:null, tdTurns:{}, awards:null, v2:1, v3:1, v4:1, v5:1, tmTurns:{}};
 }
 function hostInit(){
   const saved = store.get('sf_host');
   S = (saved && saved.S && Date.now()-saved.ts < 8*3600e3) ? saved.S : freshState();
   if(!S.v2){ S.v2=1; S.settings.themes=['pesado','picante']; }
+  if(!S.v5){ S.v5=1; if(!S.settings.modes.includes('forca')) S.settings.modes.push('forca'); }
   if(!S.v4){ S.v4=1; S.tmTurns={}; S.settings.impTheme='mix'; ['imp','tm'].forEach(m=>{ if(!S.settings.modes.includes(m)) S.settings.modes.push(m); }); }
   if(!S.v3){ S.v3=1; ['crime','chute'].forEach(m=>{ if(!S.settings.modes.includes(m)) S.settings.modes.push(m); }); }
   S.settings.modes = S.settings.modes.filter(m=>MODES[m]);
@@ -773,7 +797,7 @@ function hostInit(){
 function save(){ store.set('sf_host', {S, ts:Date.now()}); }
 function pub(){
   let q = S.q ? {...S.q} : null;
-  if(q && S.phase==='question'){ delete q.correct; delete q.why; delete q.ans; delete q.note; delete q.word; delete q.impostor; delete q.target; }
+  if(q && S.phase==='question'){ delete q.correct; delete q.why; delete q.ans; delete q.note; delete q.word; delete q.impostor; delete q.final; delete q.target; }
   return {code:S.code, phase:S.phase, players:S.players, round:S.round, total:S.settings.rounds, anon:S.settings.anon,
     adult:true, q, answered:Object.keys(S.answers),
     timeLeft: S.deadlineAt ? Math.max(0,S.deadlineAt-Date.now()) : 0, timeTotal:S.timeTotal,
@@ -804,6 +828,8 @@ function onPlayerMsg(m){
     case 'next':  if(m.id===S.vip && S.phase==='reveal') nextRound(); break;
     case 'go':    if(m.id===S.vip) impGo(); break;
     case 'impend': if(m.id===S.vip) impEnd(); break;
+    case 'letter': if(p) forcaLetter(m.id, m.v); break;
+    case 'fword':  if(p) forcaWord(m.id, m.v); break;
     case 'clue':  if(S.phase==='question' && S.q?.mode==='tm' && m.id===S.q.psychic) tmClue(m.v); break;
     case 'rematch': if(m.id===S.vip && S.phase==='final') startGame(); break;
     case 'lobby': if(m.id===S.vip && S.phase==='final') hostAction('again'); break;
@@ -842,6 +868,7 @@ function pool(mode){
   if((mode==='mp'||mode==='td') && n<2) return [];
   if(mode==='td') return th.some(t=>(DATA.td.verdade[t]||[]).length||(DATA.td.desafio[t]||[]).length) ? [1] : [];
   if(mode==='imp'){ if(n<3) return []; const ks = S.settings.impTheme==='mix' ? Object.keys(DATA.imp) : [S.settings.impTheme]; const out=[]; ks.forEach(k=>DATA.imp[k].w.forEach((w,i)=>out.push({id:'imp:'+k+':'+i, theme:k, item:w}))); return out; }
+  if(mode==='forca'){ const out=[]; Object.entries(DATA.imp).forEach(([k,t])=>{ if(k==='picante' && !S.settings.themes.some(x=>x==='picante'||x==='pesado')) return; t.w.forEach((w,i)=>out.push({id:'forca:'+k+':'+i, theme:k, item:w})); }); return out; }
   if(mode==='tm') return DATA.tm.map((item,i)=>({id:'tm:'+i, item}));
   if(mode==='crime') return DATA.crime.map((item,i)=>({id:'crime:'+i, item}));
   if(mode==='chute') return DATA.chute.map((item,i)=>({id:'chute:'+i, item}));
@@ -875,6 +902,7 @@ function pickQuestion(){
     const cards={}; S.players.forEach(p=>cards[p.id] = p.id===impostor ? {imp:1, hint:it[1]} : {w:it[0]});
     return {mode, theme:null, impTheme:c.theme, word:it[0], hint:it[1], impostor, starter, stage:'talk', cards, guessOpts:shuffle([it[0],...others]), alive:S.players.map(p=>p.id), out:[], turn:1, last:null};
   }
+  if(mode==='forca'){ const q={mode, theme:null, cat:c.theme, word:it[0], used:[], errors:0, out:[], stage:'play'}; q.mask=forcaMask(q.word,[]); return q; }
   if(mode==='tm'){
     const min = Math.min(...S.players.map(p=>S.tmTurns[p.id]||0));
     const psy = rnd(S.players.filter(p=>(S.tmTurns[p.id]||0)===min)).id; S.tmTurns[psy]=(S.tmTurns[psy]||0)+1;
@@ -896,6 +924,35 @@ function tdChoose(choice){
   Object.assign(S.q, {stage:'card', choice, text:c.item, theme:c.theme});
   S.answers={}; setDeadline(90); changed();
 }
+const normL = c => c.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase();
+const isL = c => /[A-Z]/.test(normL(c));
+function forcaMask(word, used){ const ok=new Set(used.filter(u=>u.ok).map(u=>u.l)); return [...word].map(c=> !isL(c) ? c : ok.has(normL(c)) ? c.toUpperCase() : '_'); }
+function forcaFinish(solved, by, pts){ const q=S.q; if(by && pts) addScore(by,pts); if(by && solved) stat(by).forca=(stat(by).forca||0)+1; q.final={solved, by}; q.mask=[...q.word.toUpperCase()]; q.stage='end'; reveal(); }
+function forcaLetter(id, L){
+  const q=S.q; if(S.phase!=='question'||q.mode!=='forca'||q.stage==='end') return;
+  L=normL(String(L||'')).slice(0,1); if(!/^[A-Z]$/.test(L) || q.used.some(u=>u.l===L) || q.out.includes(id)) return;
+  S._cd ||= {}; if((S._cd[id]||0) > Date.now()) return;
+  const n=[...q.word].filter(c=>isL(c)&&normL(c)===L).length;
+  q.used.push({l:L, by:id, ok:n>0});
+  if(n>0){ addScore(id,1); } else { q.errors++; S._cd[id]=Date.now()+3000; }
+  q.mask = forcaMask(q.word, q.used);
+  if(!q.mask.includes('_')) return forcaFinish(true, id, 2);
+  if(q.errors>=6) return forcaFinish(false, null, 0);
+  changed();
+}
+function forcaWord(id, text){
+  const q=S.q; if(S.phase!=='question'||q.mode!=='forca'||q.stage==='end'||q.out.includes(id)) return;
+  const clean = t => [...t].filter(isL).map(normL).join('');
+  if(clean(String(text||''))===clean(q.word)) return forcaFinish(true, id, 3);
+  q.out.push(id); q.errors++; q.wrongWords=(q.wrongWords||[]).concat([{by:id, w:String(text).slice(0,30)}]);
+  if(q.errors>=6) return forcaFinish(false, null, 0);
+  changed();
+}
+function forcaSVG(e){
+  const parts=[`<circle cx="140" cy="62" r="18"/>`,`<line x1="140" y1="80" x2="140" y2="130"/>`,`<line x1="140" y1="92" x2="118" y2="114"/>`,`<line x1="140" y1="92" x2="162" y2="114"/>`,`<line x1="140" y1="130" x2="122" y2="160"/>`,`<line x1="140" y1="130" x2="158" y2="160"/>`];
+  return `<svg class="hang" viewBox="0 0 200 180"><g class="gal"><line x1="20" y1="172" x2="120" y2="172"/><line x1="50" y1="172" x2="50" y2="14"/><line x1="50" y1="14" x2="140" y2="14"/><line x1="140" y1="14" x2="140" y2="44"/></g><g class="man ${e>=6?'dead':''}">${parts.slice(0,e).join('')}</g></svg>`;
+}
+function maskHTML(q){ return `<div class="mask">${(q.mask||[]).map(c=>c===' '?'<span class="sp"></span>':`<span class="${c==='_'?'blank':''}">${c==='_'?'':esc(c)}</span>`).join('')}</div>`; }
 function impVote(){ if(S.phase!=='question'||S.q.mode!=='imp'||S.q.stage!=='talk') return; S.q.stage='vote'; S.answers={}; setDeadline(Math.max(30,S.settings.time)); changed(); }
 function impFinish(result, extra={}){ S.q.final={result, ...extra}; S.q.stage='end'; reveal(); }
 function impResolve(){
@@ -932,7 +989,7 @@ function nextRound(){
   const q = pickQuestion();
   if(!q) return finish();
   S.round++; S.q=q; S.answers={}; S.results=null; S.phase='question';
-  setDeadline(q.mode==='td' ? 25 : q.mode==='quiz' ? Math.min(S.settings.time,20) : q.mode==='imp' ? Math.max(90,S.settings.time*3) : q.mode==='tm' ? 60 : q.mode==='chute' ? Math.max(30,S.settings.time) : S.settings.time);
+  setDeadline(q.mode==='td' ? 25 : q.mode==='quiz' ? Math.min(S.settings.time,20) : q.mode==='imp' ? Math.max(90,S.settings.time*3) : q.mode==='tm' ? 60 : q.mode==='forca' ? 150 : q.mode==='chute' ? Math.max(30,S.settings.time) : S.settings.time);
   changed();
 }
 function reveal(){
@@ -963,6 +1020,9 @@ function reveal(){
     if(F.result==='escaped'||F.result==='guessed'){ addScore(q.impostor,3); stat(q.impostor).imp=(stat(q.impostor).imp||0)+1; }
     if(F.result==='wrongGuess') q.alive.filter(id=>id!==q.impostor).forEach(id=>addScore(id,1));
     R={...R, ...F, ranking};
+  } else if(q.mode==='forca'){
+    if(!q.final){ q.final={solved:false, by:null, timeout:true}; q.mask=[...q.word.toUpperCase()]; }
+    R={...R, ...q.final};
   } else if(q.mode==='tm'){
     const guesses = entries.map(([id,x])=>({id, g:Math.max(0,Math.min(100,Number(x.v)))})).filter(o=>isFinite(o.g)).map(o=>({...o, d:Math.abs(o.g-q.target)})).sort((a,b)=>a.d-b.d);
     guesses.forEach(o=>{ const pts = o.d<=5?4:o.d<=10?3:o.d<=20?2:0; o.pts=pts; addScore(o.id,pts); if(o.d<=10){ addScore(q.psychic,1); stat(o.id).tm=(stat(o.id).tm||0)+1; } });
@@ -995,6 +1055,7 @@ function finish(){
   if(x=best('votes'))  aw.push({e:'🎯',t:'Alvo da galera',id:x.id,s:`${x.v} votos no "mais provável"`});
   if(x=best('arregao'))aw.push({e:'🐔',t:'Arregão(ona)',id:x.id,s:`arregou ${x.v}x`});
   if(x=best('contra')) aw.push({e:'🙃',t:'Do contra',id:x.id,s:`ficou na minoria ${x.v}x`});
+  if(x=best('forca'))  aw.push({e:'🔤',t:'Rei da forca',id:x.id,s:`matou ${x.v} palavra${x.v>1?'s':''}`});
   if(x=best('imp'))    aw.push({e:'🤫',t:'Impostor mestre',id:x.id,s:`escapou ${x.v}x`});
   if(x=best('tm'))     aw.push({e:'🌡️',t:'Mesma sintonia',id:x.id,s:`${x.v} chutes quase perfeitos`});
   if(x=best('crime'))  aw.push({e:'🕵️',t:'Sherlock da roda',id:x.id,s:`desvendou ${x.v} crime${x.v>1?'s':''}`});
@@ -1079,6 +1140,10 @@ function hostGame(){
     ? `<div class="tdbig">${av(st,'lg')}<div class="d" style="font-size:28px">Começa por <b>${esc(st?.name||'?')}</b> e segue a roda.<br><span class="mut">Todo mundo viu a palavra no celular — menos o impostor, que só tem uma dica. Falem uma palavra cada.</span></div></div>`
     : q.stage==='vote' ? `<div class="mut d" style="font-size:24px">🗳️ Votem no celular. O impostor pode arriscar chutar a palavra.</div>`
     : `<div class="mut d" style="font-size:24px">Restam ${q.alive.length} na roda. O impostor continua entre vocês… 👀</div>`) + outs; }
+  if(q.mode==='forca') body = `<div class="forcabox">${forcaSVG(q.errors)}<div>${maskHTML(q)}
+    <div class="usedl">${q.used.map(u=>`<span class="${u.ok?'ok':'no'}">${u.l}</span>`).join('')}</div>
+    <p class="mut d" style="font-size:20px;margin-top:10px">❌ ${q.errors}/6 erros · chutem letras no celular (errou, espera 3s)</p>
+    ${(q.wrongWords||[]).map(w=>`<span class="ptag">${av(P(w.by),'sm')}chutou “${esc(w.w)}” ❌</span>`).join(' ')}</div></div>`;
   if(q.mode==='tm') body = scaleHTML(q, [], null) + (q.stage==='clue'?`<div class="mut d" style="font-size:22px">🤫 Só ${esc(P(q.psychic)?.name||'')} sabe onde está o alvo. Ele digita uma dica no celular.</div>`:`<div class="mut d" style="font-size:22px">Arrasta no celular: onde “${esc(q.clue)}” fica nessa escala?</div>`);
   if(q.mode==='chute') body = `<div class="mut d" style="font-size:26px">✍️ Cada um digita seu chute no celular…</div>`;
   if(q.mode==='td'){
@@ -1087,14 +1152,14 @@ function hostGame(){
       ? `<div class="tdbig">${av(t,'lg')}<div class="d" style="font-size:30px">está escolhendo no celular… <span class="mut">verdade ou desafio?</span></div></div>`
       : `<div class="tdcard ${q.choice} pop">${esc(q.text)}</div><div class="mut" style="font-size:20px">A galera vota no celular: cumpriu ✅ ou arregou 🐔?</div>`;
   }
-  const voters = q.mode==='td' ? (q.stage==='card' ? S.players.filter(p=>p.id!==q.target) : []) : q.mode==='imp' ? (q.stage==='vote'?S.players.filter(p=>q.alive.includes(p.id)):[]) : q.mode==='tm' ? (q.stage==='guess'?S.players.filter(p=>p.id!==q.psychic):[]) : S.players;
+  const voters = q.mode==='td' ? (q.stage==='card' ? S.players.filter(p=>p.id!==q.target) : []) : q.mode==='forca' ? [] : q.mode==='imp' ? (q.stage==='vote'?S.players.filter(p=>q.alive.includes(p.id)):[]) : q.mode==='tm' ? (q.stage==='guess'?S.players.filter(p=>p.id!==q.psychic):[]) : S.players;
   const done = Object.keys(S.answers).length;
   return `<div class="host">${gameTop()}<div class="stage">
     <div class="qrow">${qHead(q,S.players)}${ringHTML()}</div>
     ${body}
     ${voters.length?`<div class="answered"><span class="count">${done}/${voters.length} responderam</span>${voters.map(p=>`<span class="av ${S.answers[p.id]?'done':''}" style="--c:${p.color}" title="${esc(p.name)}">${p.emoji}</span>`).join('')}</div>`:''}
     <div class="hctrl"><button class="ghost" data-a="skip">Pular pergunta</button><div class="sp"></div>
-      ${q.mode==='imp'?`<button class="ghost" data-a="impend">⏹ Encerrar rodada</button>&nbsp;<button class="btn big pink" data-a="go">${q.stage==='talk'?'Ir pra votação 🗳️':q.stage==='vote'?'Apurar votos 🗳️':'Continuar ▶'}</button>`:(q.mode==='td'&&q.stage==='choose')||(q.mode==='tm'&&q.stage==='clue')?'':`<button class="btn vio" data-a="reveal">Revelar agora</button>`}</div>
+      ${q.mode==='imp'?`<button class="ghost" data-a="impend">⏹ Encerrar rodada</button>&nbsp;<button class="btn big pink" data-a="go">${q.stage==='talk'?'Ir pra votação 🗳️':q.stage==='vote'?'Apurar votos 🗳️':'Continuar ▶'}</button>`:(q.mode==='td'&&q.stage==='choose')||(q.mode==='tm'&&q.stage==='clue')?'':`<button class="btn vio" data-a="reveal">${q.mode==='forca'?'Revelar a palavra':'Revelar agora'}</button>`}</div>
   </div></div>`;
 }
 function podiumHTML(players){
@@ -1152,7 +1217,7 @@ function hostAction(a,v){
    ========================================================= */
 let ME = store.get('sf_me') || {id:uid(), name:'', emoji:rnd(EMOJIS)};
 store.set('sf_me', ME);
-let chuteDraft='', ST=null, lastSig='', sentKey=null, localDeadline=0, localTotal=0, prevPhaseKey='', joinDraft={name:ME.name, emoji:ME.emoji, adult:false};
+let forcaDraft='', chuteDraft='', ST=null, lastSig='', sentKey=null, localDeadline=0, localTotal=0, prevPhaseKey='', joinDraft={name:ME.name, emoji:ME.emoji, adult:false};
 
 function send(t, extra={}){ if(chReady) ch.send({type:'broadcast', event:'p', payload:{t, id:ME.id, ...extra}}); }
 function playerInit(){
@@ -1182,11 +1247,12 @@ function onState(st){
   if(!wasJoined && !joined() && document.querySelector('[data-join]')) { // não apaga o formulário enquanto digita
     const c=document.getElementById('pcount'); if(c) c.textContent = st.players.length; return;
   }
+  if(st.phase==='question' && renderedKey===phaseKey && document.activeElement && document.activeElement.id==='forcaIn') return;
   if(st.phase==='question' && renderedKey===phaseKey && joined() && sentKey!==qKey() && !st.answered.includes(ME.id) && ['chute','tm','imp'].includes(st.q?.mode)) return;
   plRender();
 }
 let renderedKey='';
-document.addEventListener('input', e=>{ if(e.target.id==='chuteIn') chuteDraft=e.target.value; });
+document.addEventListener('input', e=>{ if(e.target.id==='chuteIn') chuteDraft=e.target.value; if(e.target.id==='forcaIn') forcaDraft=e.target.value; });
 function myP(){ return ST?.players.find(p=>p.id===ME.id); }
 function pbar(){
   const p=myP();
@@ -1263,6 +1329,14 @@ function plQuestion(){
     if(card && card.imp) html += `<div class="pset"><h3>🎯 Ou arrisca a palavra</h3><p class="mut">Acertou: você vence. Errou: entrega o jogo.</p><div class="opts grid">${q.guessOpts.map((w,i)=>`<button class="pbtn o${i%4}" data-a="ans" data-v="g${i}">${esc(w)}</button>`).join('')}</div></div>`;
     return html+ctl;
   }
+  if(q.mode==='forca'){
+    const used=new Map(q.used.map(u=>[u.l,u.ok])), outMe=q.out.includes(me);
+    return out+`<div class="forcabox sm">${forcaSVG(q.errors)}<div class="mut d">❌ ${q.errors}/6</div></div>${maskHTML(q)}`
+      + (outMe ? `<div class="headline bad">Você chutou a palavra errada e tá fora dessa 💀</div>`
+      : `<div class="kb">${'QWERTYUIOPASDFGHJKLZXCVBNM'.split('').map(L=>`<button class="${used.has(L)?(used.get(L)?'ok':'no'):''}" data-a="letter" data-v="${L}" ${used.has(L)?'disabled':''}>${L}</button>`).join('')}</div>
+        <div class="fword"><input class="field" id="forcaIn" placeholder="Chutar a palavra (+3)" autocomplete="off" value="${esc(forcaDraft)}"><button class="btn pink" data-a="fword">Chutar</button></div>
+        <p class="mut" style="text-align:center;font-size:13px">Letra certa +1 · completar +2 · chutar a palavra certa +3 (errou, tá fora)</p>`);
+  }
   if(q.mode==='tm'){
     const isPsy = q.psychic===me, ps=P(q.psychic);
     if(q.stage==='clue'){
@@ -1332,6 +1406,7 @@ function plHeadline(){
     if(R.result==='ended') return `<div class="headline neu pop">Rodada encerrada ⏹</div>`;
     return `<div class="headline ${won?'good':'bad'} pop">${q.impostor===me?(won?'Você venceu como impostor! +3 🤫':'Te pegaram! 🫣'):(won?'A roda venceu o impostor! 🎉':'O impostor venceu vocês 🤡')}</div>`;
   }
+  if(R.mode==='forca'){ return R.solved ? (R.by===me?`<div class="headline good pop">Você matou a palavra! 🎯</div>`:`<div class="headline neu pop">A palavra era ${esc(q.mask.join(''))}</div>`) : `<div class="headline bad pop">Enforcados 💀 era ${esc(q.mask.join(''))}</div>`; }
   if(R.mode==='tm'){ if(q.psychic===me){ const n=R.guesses.filter(o=>o.d<=10).length; return `<div class="headline ${n?'good':'bad'} pop">${n} chute${n!==1?'s':''} perto da sua dica${n?` +${n}`:''}</div>`; } const g=R.guesses.find(o=>o.id===me); return g&&g.pts?`<div class="headline good pop">Na mesma sintonia! +${g.pts}</div>`:`<div class="headline bad pop">Passou longe 😬</div>`; }
   if(R.mode==='crime'){ const i=R.right.indexOf(me); return i>=0?`<div class="headline good pop">Caso resolvido, detetive! +${i===0?4:3}</div>`:`<div class="headline bad pop">Você acusou o inocente 😬</div>`; }
   if(R.mode==='chute'){ const g=R.guesses.find(o=>o.id===me); return R.win.includes(me)?`<div class="headline good pop">Chute de mestre! 🎯</div>`:`<div class="headline neu pop">${g?`Você chutou ${fmtN(g.g)}`:'Você não chutou 😴'}</div>`; }
@@ -1375,6 +1450,8 @@ function playerAction(a,v){
     case 'next': send('next'); break;
     case 'set': { const el=document.querySelector(`[data-a="set"][data-k="${CSS.escape(curK)}"][data-v="${CSS.escape(v)}"]`); if(el) el.classList.toggle('on'); send('set',{k:curK, v}); break; }
     case 'go': send('go'); break;
+    case 'letter': send('letter',{v}); buzz(15); break;
+    case 'fword': { const t=(document.getElementById('forcaIn')?.value||'').trim(); if(!t){ toast('Digita a palavra'); return; } forcaDraft=''; send('fword',{v:t}); buzz(25); document.activeElement?.blur(); break; }
     case 'rematch': send('rematch'); break;
     case 'lobby': send('lobby'); break;
     case 'clue': { const t=(document.getElementById('tmClue')?.value||'').trim(); if(!t){ toast('Escreve uma dica'); return; } sentKey=qKey(); send('clue',{v:t}); buzz(25); break; }

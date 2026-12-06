@@ -248,6 +248,7 @@ const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJ
 
 /* ---------------- BANCO DE PERGUNTAS ---------------- */
 const THEMES = {
+  pesado:   {label:'Pesadão +18',          e:'🔞'},
   picante:  {label:'+18 Picante',          e:'🌶️'},
   polemica: {label:'Polêmicas',            e:'🔥'},
   engracada:{label:'Engraçadas',           e:'😂'},
@@ -266,6 +267,17 @@ const MODES = {
 
 const DATA = {
 mp:{
+ pesado:[
+  'já ter transado com alguém desta roda','ter o maior número de parceiros daqui','se masturbar mais vezes por dia',
+  'ter o histórico de pesquisa mais pesado','ser o pior de cama daqui','ser o melhor de cama daqui',
+  'broxar no primeiro encontro','terminar em 2 minutos e fingir que foi planejado','ter um sugar daddy ou sugar mommy',
+  'ser amante de alguém casado','ir numa casa de swing','trair o parceiro com alguém daqui',
+  'topar um ménage hoje mesmo','ter o fetiche mais bizarro da roda','transar com a porta aberta',
+  'mandar nude pro chefe sem querer','gemer mais alto que o filme','ficar com o pai ou a mãe de um amigo',
+  'transar no banheiro do avião','ter uma lista secreta de quem pegaria daqui','ser pego saindo do motel por alguém conhecido',
+  'já ter se masturbado pensando em alguém daqui','ter um "pau amigo" ou "amiga colorida" agora mesmo',
+  'fazer sexting no meio do expediente','ter o nude mais ousado da roda','chamar a pessoa pelo nome do ex na cama'
+ ],
  picante:[
   'mandar nude pra pessoa errada','já ter ficado com alguém desta roda','transar em lugar público e ser pego',
   'ter um contato salvo com nome falso no celular','ter um OnlyFans secreto','gemer o nome errado',
@@ -305,6 +317,23 @@ mp:{
  ]
 },
 nunca:{
+ pesado:[
+  'fui pego me masturbando','me masturbei pensando em alguém desta roda','transei com alguém sem saber o nome',
+  'broxei na hora H','terminei rápido demais e fingi que nada aconteceu','mandei nude pro contato errado',
+  'estava transando e alguém entrou no quarto','fiz sexo anal','fiz oral em lugar público',
+  'gravei um vídeo transando','transei com alguém que conheci no mesmo dia','transei com o ex de um amigo',
+  'transei com colega de trabalho ou da faculdade','fiz sexo no trabalho ou na faculdade','transei na cama de outra pessoa',
+  'me masturbei no trabalho ou na faculdade','vi pornô hoje','fiz sexting com alguém comprometido',
+  'fui amante de alguém','fiquei com duas pessoas que se conhecem sem uma saber da outra','fiz ménage com um casal',
+  'fui numa casa de swing','usei vibrador junto com o parceiro','fui parar no médico por causa de algo que aconteceu na cama',
+  'quebrei alguma coisa durante o sexo','caí da cama transando','soltei pum no meio do sexo',
+  'chamei a pessoa pelo nome errado na cama','transei com alguém só pra fazer ciúme no ex','fiz roleplay ou fantasia na cama',
+  'fui pego pelo vizinho','deixei chupão em lugar que não dava pra esconder','me arrependi no meio da transa',
+  'fiquei com alguém só por carência às 3 da manhã','stalkeei o OnlyFans de alguém que eu conheço',
+  'paguei por conteúdo +18 de alguém','tive pau amigo ou amiga colorida por mais de um ano','transei com alguém bem mais velho',
+  'menti meu número de parceiros','fingi orgasmo mais de uma vez com a mesma pessoa','transei no carro em estacionamento',
+  'mandei nude mostrando o rosto','tive sonho erótico com alguém da família de um amigo','fiz strip pra alguém por chamada de vídeo'
+ ],
  picante:[
   'transei dentro de um carro','mandei nude','recebi nude sem pedir','fiquei com alguém desta roda',
   'transei na casa dos meus pais','fingi um orgasmo','fiz algo +18 em lugar público',
@@ -335,6 +364,14 @@ nunca:{
  ]
 },
 io:{
+ pesado:[
+  ['Ver seus pais transando','Seus pais te verem transando'],['Seus nudes no grupo da família','Seu histórico pornô projetado na festa'],
+  ['Só oral pra sempre','Só penetração pra sempre'],['Ménage com dois desconhecidos','Ménage com dois amigos daqui'],
+  ['Terminar em 1 minuto sempre','Nunca conseguir terminar'],['Ótimo de cama e feio','Lindo e péssimo de cama'],
+  ['Seu parceiro ter OnlyFans','Você ter OnlyFans'],['Swing com seu parceiro','Relacionamento aberto'],
+  ['Contar seu número de parceiros pra roda','Mostrar sua última pesquisa pornô'],['Ficar com alguém daqui hoje','Ficar 1 ano sem ninguém'],
+  ['Transar só de manhã','Transar só de madrugada'],['Ser pego pelo sogro','Ser pego pelo chefe']
+ ],
  picante:[
   ['Sexo ruim todo dia','Sexo incrível uma vez por ano'],['Nunca mais beijar','Nunca mais transar'],
   ['Sua mãe ver seu histórico','Seu chefe ver sua galeria'],['Sempre no escuro','Sempre com a luz acesa'],
@@ -364,6 +401,12 @@ io:{
  ]
 },
 pol:{
+ pesado:[
+  'Sexting com outra pessoa é traição','Tamanho importa mais que técnica','Quem diz que nunca fingiu está mentindo',
+  'Pornô estraga a vida sexual','Transar no primeiro encontro diminui a chance de namoro','Swing é melhor que trair escondido',
+  'OnlyFans é trabalho como qualquer outro','Número de parceiros diz muito sobre a pessoa','Todo mundo aqui já pensou em alguém da roda',
+  'Se masturbar namorando é normal','Ficar com o ex do amigo depois de um ano é ok'
+ ],
  picante:[
   'Transar no primeiro encontro é normal','Tamanho importa','Pornô no relacionamento é traição',
   'Mandar nude é prova de confiança','Relacionamento aberto funciona','Fingir orgasmo é aceitável',
@@ -387,6 +430,13 @@ pol:{
  ]
 },
 quiz:{
+ pesado:[
+  ['Qual é o "Dia do Sexo" no Brasil?',['6 de setembro','14 de fevereiro','12 de junho','1º de abril'],0],
+  ['Segundo estudos, quanto dura em média a penetração numa transa?',['Cerca de 5 a 6 minutos','Cerca de 20 minutos','Cerca de 1 minuto','Cerca de 45 minutos'],0],
+  ['O vibrador elétrico surgiu originalmente como…',['Aparelho médico','Brinquedo infantil','Massageador de cavalo','Ferramenta de oficina'],0],
+  ['Genofobia é o medo de quê?',['Sexo','Genes','Joelhos','Casamento'],0],
+  ['O clitóris tem aproximadamente quantas terminações nervosas?',['Mais de 8.000','Cerca de 500','Cerca de 100','Cerca de 50.000'],0]
+ ],
  geral:[
   ['Qual é a capital da Austrália?',['Canberra','Sydney','Melbourne','Perth'],0],
   ['Qual é o maior planeta do Sistema Solar?',['Júpiter','Saturno','Netuno','Terra'],0],
@@ -424,6 +474,15 @@ quiz:{
 },
 td:{
  verdade:{
+  pesado:[
+   'Qual a coisa mais vergonhosa que já aconteceu durante o sexo?','Quando foi a última vez que você se masturbou?',
+   'Qual categoria de pornô você mais vê?','De 0 a 10, que nota você dá pra sua última transa? E por quê?',
+   'Já pensou em alguém daqui durante o sexo? Quem?','Qual é o seu número real de parceiros?',
+   'Qual a pessoa mais improvável com quem você já transou?','Qual é a sua posição favorita?',
+   'Já broxou ou fez alguém broxar? Conta como foi.','Qual o nude mais ousado que você já mandou?',
+   'Se tivesse que transar com alguém daqui agora, quem seria?','Qual seu maior arrependimento sexual?',
+   'O que você já fez na cama que nunca contaria pros seus pais?','Qual foi a sua transa mais rápida e como terminou?'
+  ],
   picante:[
    'Qual foi a coisa mais louca que você já fez na cama?','Quem desta roda você pegaria? Fala o nome.',
    'Qual é o seu fetiche?','Pra quem foi o último nude que você mandou?','Qual o lugar mais inusitado em que já transou?',
@@ -446,6 +505,14 @@ td:{
   ]
  },
  desafio:{
+  pesado:[
+   'Deixe a roda ler sua última conversa com quem você está ficando','Imite seu gemido por 5 segundos',
+   'Dê um beijo de 10 segundos em alguém da roda (se a pessoa topar)','Faça uma lap dance de 20 segundos em alguém (se a pessoa topar)',
+   'Simule sua posição favorita com uma almofada','Tire duas peças de roupa até a próxima rodada',
+   'Mostre seu histórico de pesquisa das últimas 24h','Mande um áudio safado pro seu crush e mostre a resposta pra roda',
+   'Conte em detalhes, por 30 segundos, a sua melhor transa','Deixe a roda ver seus matches e conversas do app de encontros',
+   'Dê um chupão em alguém que topar','Mostre a última foto da sua lixeira da galeria'
+  ],
   picante:[
    'Faça uma dancinha sensual de 15 segundos','Mande um "tô pensando em você 😏" pro último contato que você conversou',
    'Dê um selinho em alguém da roda (se a pessoa topar)','Sente no colo de alguém até a próxima rodada (se topar)',
@@ -503,7 +570,7 @@ function qHead(q, players){
     case 'nunca':return `<div class="qhead"><span class="pre">Eu nunca…</span><span class="main">${esc(q.text)}</span></div>`;
     case 'pol':  return `<div class="qhead"><span class="pre">🔥 Polêmica — concorda?</span><span class="main">“${esc(q.text)}”</span></div>`;
     case 'io':   return `<div class="qhead"><span class="pre">Você prefere…</span><span class="main">${esc(q.a)} <i>ou</i> ${esc(q.b)}?</span></div>`;
-    case 'quiz': return `<div class="qhead"><span class="pre">🧠 Quiz${q.theme==='picante'?' +18':''}</span><span class="main">${esc(q.text)}</span></div>`;
+    case 'quiz': return `<div class="qhead"><span class="pre">🧠 Quiz${q.theme==='picante'||q.theme==='pesado'?' +18':''}</span><span class="main">${esc(q.text)}</span></div>`;
     case 'td': {
       const t=P(q.target);
       if(q.stage==='choose') return `<div class="qhead"><span class="pre">🎲 Verdade ou desafio</span><span class="main">Vez de <i>${esc(t?.name||'?')}</i> ${t?t.emoji:''}</span></div>`;
@@ -570,12 +637,13 @@ function connect(code, onMsg, onReady){
 let S;
 function freshState(keepPlayers){
   const code = Array.from({length:4},()=> 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*32)]).join('');
-  return {code, phase:'lobby', players:[], settings:{modes:['mp','nunca','io','pol','quiz','td'], themes:['picante','polemica','engracada','role','amor','geral'], rounds:20, time:30, anon:false},
-    round:0, q:null, answers:{}, results:null, used:{}, stats:{}, vip:null, deadlineAt:0, timeTotal:0, lastMode:null, tdTurns:{}, awards:null};
+  return {code, phase:'lobby', players:[], settings:{modes:['mp','nunca','io','pol','quiz','td'], themes:['pesado','picante'], rounds:20, time:30, anon:false},
+    round:0, q:null, answers:{}, results:null, used:{}, stats:{}, vip:null, deadlineAt:0, timeTotal:0, lastMode:null, tdTurns:{}, awards:null, v2:1};
 }
 function hostInit(){
   const saved = store.get('sf_host');
   S = (saved && saved.S && Date.now()-saved.ts < 8*3600e3) ? saved.S : freshState();
+  if(!S.v2){ S.v2=1; S.settings.themes=['pesado','picante']; }
   connect(S.code, onPlayerMsg, pushState);
   setInterval(hostTick, 250);
   setInterval(pushState, 2500);
@@ -591,7 +659,7 @@ function pub(){
   let q = S.q ? {...S.q} : null;
   if(q && S.phase==='question') delete q.correct;
   return {code:S.code, phase:S.phase, players:S.players, round:S.round, total:S.settings.rounds, anon:S.settings.anon,
-    adult:S.settings.themes.includes('picante'), q, answered:Object.keys(S.answers),
+    adult:true, q, answered:Object.keys(S.answers),
     timeLeft: S.deadlineAt ? Math.max(0,S.deadlineAt-Date.now()) : 0, timeTotal:S.timeTotal,
     results: S.phase==='reveal' ? S.results : null, vip:S.vip, awards:S.awards};
 }
@@ -779,7 +847,7 @@ function hostLobby(){
         <div><div class="lbl">Tempo por pergunta</div><div class="seg">${[20,30,45,60].map(r=>`<button class="${s.time===r?'on':''}" data-a="time" data-v="${r}">${r}s</button>`).join('')}</div></div>
         <div><div class="lbl">Votos</div><button class="tog ${s.anon?'on':''}" data-a="anon"><span class="sw"></span>${s.anon?'Anônimos 🕶️':'Revelados 👀'}</button></div>
       </div>
-      ${s.themes.includes('picante')?`<div class="warn18">🌶️ Tema +18 ligado: só para maiores de idade. Cada jogador confirma a idade ao entrar.</div>`:''}
+      ${s.themes.some(t=>t==='picante'||t==='pesado')?`<div class="warn18">🌶️ Tema +18 ligado: só para maiores de idade. Cada jogador confirma a idade ao entrar.</div>`:''}
       <div class="startbar"><button class="btn big pink" data-a="start" ${n<2?'disabled':''}>Começar o jogo 🔥</button>
         <span class="mut">${n<2?'Precisa de pelo menos 2 pessoas':'O VIP 👑 também pode começar e avançar pelo celular'}</span></div>
     </section>

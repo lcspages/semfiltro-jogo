@@ -254,14 +254,13 @@ const THEMES = {
   engracada:{label:'Engraçadas',           e:'😂'},
   role:     {label:'Rolê & Bebida',        e:'🍻'},
   amor:     {label:'Relacionamentos',      e:'💔'},
-  geral:    {label:'Conhecimentos Gerais', e:'🧠'},
 };
 const MODES = {
   mp:   {name:'Quem é mais provável', e:'👉', desc:'Todo mundo vota em alguém da roda'},
   nunca:{name:'Eu nunca',             e:'🙊', desc:'Confessa se já fez — a galera vê'},
   io:   {name:'Isso ou aquilo',       e:'⚖️', desc:'Escolhe um lado, sem ficar em cima do muro'},
   pol:  {name:'Polêmica',             e:'🔥', desc:'Concorda ou discorda? Treta garantida'},
-  quiz: {name:'Quiz',                 e:'🧠', desc:'Acertou rápido, ganhou ponto'},
+  quiz: {name:'Quiz',                 e:'🧠', desc:'Conhecimentos gerais: Brasil, animais, escola e vida'},
   td:   {name:'Verdade ou desafio',   e:'🎲', desc:'Um sorteado encara — a galera julga'},
 };
 
@@ -430,46 +429,92 @@ pol:{
  ]
 },
 quiz:{
- pesado:[
-  ['Qual é o "Dia do Sexo" no Brasil?',['6 de setembro','14 de fevereiro','12 de junho','1º de abril'],0],
-  ['Segundo estudos, quanto dura em média a penetração numa transa?',['Cerca de 5 a 6 minutos','Cerca de 20 minutos','Cerca de 1 minuto','Cerca de 45 minutos'],0],
-  ['O vibrador elétrico surgiu originalmente como…',['Aparelho médico','Brinquedo infantil','Massageador de cavalo','Ferramenta de oficina'],0],
-  ['Genofobia é o medo de quê?',['Sexo','Genes','Joelhos','Casamento'],0],
-  ['O clitóris tem aproximadamente quantas terminações nervosas?',['Mais de 8.000','Cerca de 500','Cerca de 100','Cerca de 50.000'],0]
- ],
  geral:[
-  ['Qual é a capital da Austrália?',['Canberra','Sydney','Melbourne','Perth'],0],
-  ['Qual é o maior planeta do Sistema Solar?',['Júpiter','Saturno','Netuno','Terra'],0],
-  ['Quantos ossos tem o corpo de um adulto?',['206','186','226','300'],0],
-  ['Quem pintou a Mona Lisa?',['Leonardo da Vinci','Michelangelo','Van Gogh','Picasso'],0],
-  ['Qual é o maior oceano do mundo?',['Pacífico','Atlântico','Índico','Ártico'],0],
-  ['Em que ano o Brasil declarou independência?',['1822','1889','1500','1808'],0],
-  ['Qual é o menor país do mundo?',['Vaticano','Mônaco','San Marino','Malta'],0],
-  ['Quantos corações tem um polvo?',['3','1','2','8'],0],
-  ['Qual é o maior deserto do mundo?',['Antártida','Saara','Gobi','Atacama'],0],
-  ['Qual metal é líquido em temperatura ambiente?',['Mercúrio','Chumbo','Alumínio','Estanho'],0],
-  ['Machu Picchu fica em qual país?',['Peru','Bolívia','Chile','México'],0],
-  ['Quantas Copas do Mundo o Brasil já ganhou?',['5','4','6','3'],0],
-  ['Quem escreveu "Dom Casmurro"?',['Machado de Assis','José de Alencar','Clarice Lispector','Jorge Amado'],0],
-  ['Qual é o maior órgão do corpo humano?',['Pele','Fígado','Intestino','Pulmão'],0],
-  ['Qual país tem mais pirâmides?',['Sudão','Egito','México','Peru'],0],
-  ['Qual destas frutas é, botanicamente, uma baga?',['Banana','Morango','Framboesa','Maçã'],0],
-  ['Qual é o símbolo químico do ouro?',['Au','Ag','Go','Or'],0],
-  ['Quantos minutos tem um dia?',['1.440','1.240','2.400','1.040'],0],
-  ['Qual o animal terrestre mais rápido?',['Guepardo','Leão','Cavalo','Antílope'],0],
-  ['Qual é o idioma mais falado como língua nativa?',['Mandarim','Inglês','Espanhol','Hindi'],0],
-  ['Qual planeta é conhecido como planeta vermelho?',['Marte','Vênus','Mercúrio','Júpiter'],0],
-  ['Qual é a montanha mais alta do mundo?',['Everest','K2','Aconcágua','Kilimanjaro'],0]
- ],
- picante:[
-  ['O Kama Sutra surgiu em qual país?',['Índia','China','Japão','Egito'],0],
-  ['O Viagra foi pesquisado inicialmente para tratar o quê?',['Problemas cardíacos','Calvície','Insônia','Enxaqueca'],0],
-  ['Qual hormônio é liberado no abraço, no beijo e no orgasmo?',['Ocitocina','Insulina','Adrenalina','Cortisol'],0],
-  ['Afrodite é a deusa grega de quê?',['Amor e desejo','Guerra','Sabedoria','Colheita'],0],
-  ['Qual cidade é famosa pelo Red Light District?',['Amsterdã','Paris','Berlim','Las Vegas'],0],
-  ['Camisinhas antigas (séc. XVII) eram feitas de quê?',['Intestino de animal','Seda','Couro de cobra','Algodão'],0],
-  ['Qual animal pode ter orgasmos de até 30 minutos?',['Porco','Golfinho','Coelho','Leão'],0],
-  ['Em média, quantas calorias se queima numa transa de 30 min?',['Cerca de 100','Cerca de 1.000','Cerca de 10','Cerca de 600'],0]
+  ['Qual é a capital do Brasil?',['Brasília','Rio de Janeiro','São Paulo','Salvador'],0,'Brasil'],
+  ['Em que ano Brasília foi inaugurada?',['1960','1950','1972','1889'],0,'Brasil'],
+  ['Qual é o maior estado do Brasil em área?',['Amazonas','Pará','Mato Grosso','Bahia'],0,'Brasil'],
+  ['Qual é o menor estado do Brasil em área?',['Sergipe','Alagoas','Espírito Santo','Paraíba'],0,'Brasil'],
+  ['Quantos estados o Brasil tem, sem contar o Distrito Federal?',['26','27','25','24'],0,'Brasil'],
+  ['Quem proclamou a independência do Brasil?',['Dom Pedro I','Dom Pedro II','Tiradentes','Deodoro da Fonseca'],0,'Brasil'],
+  ['Às margens de qual rio foi proclamada a independência?',['Ipiranga','Tietê','São Francisco','Amazonas'],0,'Brasil'],
+  ['Em que ano foi proclamada a República no Brasil?',['1889','1822','1888','1930'],0,'Brasil'],
+  ['Quem assinou a Lei Áurea, que aboliu a escravidão?',['Princesa Isabel','Dom Pedro II','Getúlio Vargas','Dom João VI'],0,'Brasil'],
+  ['Em que ano o Real virou a moeda do Brasil?',['1994','1986','2000','1990'],0,'Brasil'],
+  ['Quantas estrelas tem a bandeira do Brasil?',['27','26','22','30'],0,'Brasil'],
+  ['Qual é o lema escrito na bandeira do Brasil?',['Ordem e Progresso','Paz e Amor','Deus e Pátria','União e Força'],0,'Brasil'],
+  ['Qual é o ponto mais alto do Brasil?',['Pico da Neblina','Pico da Bandeira','Monte Roraima','Pico do Jabre'],0,'Brasil'],
+  ['Qual é o maior bioma do Brasil?',['Amazônia','Cerrado','Caatinga','Mata Atlântica'],0,'Brasil'],
+  ['Qual bioma é típico do sertão nordestino?',['Caatinga','Pampa','Pantanal','Cerrado'],0,'Brasil'],
+  ['Qual capital fica no ponto mais oriental das Américas?',['João Pessoa','Natal','Recife','Fortaleza'],0,'Brasil'],
+  ['Qual é a capital do Ceará?',['Fortaleza','Teresina','São Luís','Natal'],0,'Brasil'],
+  ['Qual é a maior cidade do Brasil?',['São Paulo','Rio de Janeiro','Brasília','Salvador'],0,'Brasil'],
+  ['O Cristo Redentor fica em qual morro?',['Corcovado','Pão de Açúcar','Dois Irmãos','Urca'],0,'Brasil'],
+  ['Quem escreveu "O Auto da Compadecida"?',['Ariano Suassuna','Jorge Amado','Graciliano Ramos','Rachel de Queiroz'],0,'Brasil'],
+  ['Quem escreveu "Vidas Secas"?',['Graciliano Ramos','Machado de Assis','José Lins do Rego','Euclides da Cunha'],0,'Brasil'],
+  ['Quem escreveu "Dom Casmurro"?',['Machado de Assis','José de Alencar','Clarice Lispector','Jorge Amado'],0,'Brasil'],
+  ['Qual ritmo nordestino usa sanfona, triângulo e zabumba?',['Forró','Samba','Axé','Frevo'],0,'Brasil'],
+  ['As festas juninas homenageiam quais santos?',['Santo Antônio, São João e São Pedro','São Jorge, São Paulo e São Lucas','São Francisco, São Bento e São José','Santa Luzia, Santa Clara e Santa Rita'],0,'Brasil'],
+  ['Quantas Copas do Mundo o Brasil já ganhou?',['5','4','6','3'],0,'Brasil'],
+  ['Em que ano o Brasil ganhou o penta?',['2002','1994','1998','2006'],0,'Brasil'],
+  ['Quantas Copas do Mundo o Pelé ganhou como jogador?',['3','2','4','1'],0,'Brasil'],
+  ['Qual é o maior animal do mundo?',['Baleia-azul','Elefante-africano','Tubarão-baleia','Girafa'],0,'Animais'],
+  ['Qual é o maior animal terrestre?',['Elefante-africano','Hipopótamo','Rinoceronte','Girafa'],0,'Animais'],
+  ['Qual é a ave símbolo do Brasil?',['Sabiá-laranjeira','Arara-azul','Tucano','Bem-te-vi'],0,'Animais'],
+  ['Qual é o maior felino das Américas?',['Onça-pintada','Puma','Jaguatirica','Leopardo'],0,'Animais'],
+  ['Quantas patas tem uma aranha?',['8','6','10','12'],0,'Animais'],
+  ['Quantas patas tem um inseto?',['6','8','4','10'],0,'Animais'],
+  ['Qual destes mamíferos bota ovos?',['Ornitorrinco','Morcego','Golfinho','Canguru'],0,'Animais'],
+  ['A baleia é um…',['Mamífero','Peixe','Réptil','Anfíbio'],0,'Animais'],
+  ['O tubarão é um…',['Peixe','Mamífero','Réptil','Anfíbio'],0,'Animais'],
+  ['Quantos corações tem um polvo?',['3','1','2','8'],0,'Animais'],
+  ['Por que o bicho-preguiça desce da árvore mais ou menos uma vez por semana?',['Pra fazer cocô','Pra beber água','Pra dormir','Pra caçar'],0,'Animais'],
+  ['Em quantas partes é dividido o estômago de uma vaca?',['4','2','3','1'],0,'Animais'],
+  ['Qual é o animal mais rápido do mundo, num mergulho?',['Falcão-peregrino','Guepardo','Águia-real','Andorinha'],0,'Animais'],
+  ['Qual animal tem a gestação mais longa?',['Elefante','Baleia-azul','Girafa','Cavalo'],0,'Animais'],
+  ['Como se chama o filhote do cavalo?',['Potro','Bezerro','Cabrito','Leitão'],0,'Animais'],
+  ['Onde vive o boto-cor-de-rosa?',['Nos rios da Amazônia','No litoral do Nordeste','No Pantanal','No mar do Sul'],0,'Animais'],
+  ['Qual destes animais é um anfíbio?',['Sapo','Jacaré','Tartaruga','Lagarto'],0,'Animais'],
+  ['Qual é o animal terrestre mais rápido?',['Guepardo','Leão','Cavalo','Antílope'],0,'Animais'],
+  ['O peixe-boi é um…',['Mamífero','Peixe','Réptil','Anfíbio'],0,'Animais'],
+  ['Quanto é 7 × 8?',['56','54','63','48'],0,'Escola'],
+  ['Qual é a raiz quadrada de 144?',['12','14','11','16'],0,'Escola'],
+  ['Quanto é 15% de 200?',['30','15','20','35'],0,'Escola'],
+  ['Quanto dá a soma dos ângulos internos de um triângulo?',['180°','360°','90°','270°'],0,'Escola'],
+  ['Quantos lados tem um hexágono?',['6','5','7','8'],0,'Escola'],
+  ['Qual é a fórmula química da água?',['H₂O','CO₂','O₂','NaCl'],0,'Escola'],
+  ['Que gás as plantas absorvem do ar na fotossíntese?',['Gás carbônico','Oxigênio','Nitrogênio','Hélio'],0,'Escola'],
+  ['Qual parte da célula guarda o DNA?',['Núcleo','Membrana','Citoplasma','Parede celular'],0,'Escola'],
+  ['Qual órgão produz a insulina?',['Pâncreas','Fígado','Rim','Estômago'],0,'Escola'],
+  ['Qual é o maior órgão do corpo humano?',['Pele','Fígado','Intestino','Pulmão'],0,'Escola'],
+  ['Quantos ossos tem o corpo de um adulto?',['206','186','226','300'],0,'Escola'],
+  ['Qual palavra está escrita corretamente?',['Exceção','Excessão','Esceção','Exseção'],0,'Escola'],
+  ['Qual é o plural de "cidadão"?',['Cidadãos','Cidadões','Cidadães','Cidadãoes'],0,'Escola'],
+  ['Qual é o coletivo de lobos?',['Alcateia','Matilha','Manada','Cardume'],0,'Escola'],
+  ['Qual é o coletivo de abelhas?',['Enxame','Bando','Colmeia','Revoada'],0,'Escola'],
+  ['Qual é o planeta mais próximo do Sol?',['Mercúrio','Vênus','Terra','Marte'],0,'Escola'],
+  ['Quantos planetas tem o Sistema Solar?',['8','9','7','10'],0,'Escola'],
+  ['A que temperatura a água ferve, ao nível do mar?',['100 °C','90 °C','120 °C','80 °C'],0,'Escola'],
+  ['Quem comandou a frota portuguesa que chegou ao Brasil em 1500?',['Pedro Álvares Cabral','Vasco da Gama','Cristóvão Colombo','Américo Vespúcio'],0,'Escola'],
+  ['Qual é o maior planeta do Sistema Solar?',['Júpiter','Saturno','Netuno','Terra'],0,'Escola'],
+  ['Qual é o maior oceano do mundo?',['Pacífico','Atlântico','Índico','Ártico'],0,'Escola'],
+  ['Qual é o número do SAMU?',['192','190','193','199'],0,'Vida'],
+  ['Qual é o número da Polícia Militar?',['190','192','193','181'],0,'Vida'],
+  ['Qual é o número dos Bombeiros?',['193','190','192','197'],0,'Vida'],
+  ['O que significa a sigla CPF?',['Cadastro de Pessoas Físicas','Controle de Pagamento Federal','Cadastro Padrão Fiscal','Conta Pessoal Financeira'],0,'Vida'],
+  ['A partir de que idade o voto é obrigatório no Brasil?',['18 anos','16 anos','21 anos','17 anos'],0,'Vida'],
+  ['Com que idade dá pra votar, de forma opcional?',['16 anos','14 anos','17 anos','15 anos'],0,'Vida'],
+  ['Pela CLT, qual é a jornada máxima normal de trabalho por semana?',['44 horas','40 horas','48 horas','36 horas'],0,'Vida'],
+  ['Quantos dias tem um ano bissexto?',['366','365','364','367'],0,'Vida'],
+  ['Quantos minutos tem um dia?',['1.440','1.240','2.400','1.040'],0,'Vida'],
+  ['Quantos segundos tem uma hora?',['3.600','6.000','360','1.200'],0,'Vida'],
+  ['Em que mês é o Dia das Mães no Brasil?',['Maio','Junho','Abril','Agosto'],0,'Vida'],
+  ['Qual é a data do Dia das Crianças no Brasil?',['12 de outubro','1º de junho','20 de novembro','12 de junho'],0,'Vida'],
+  ['Quantos jogadores de cada time ficam em campo no futebol?',['11','10','12','9'],0,'Vida'],
+  ['Quantas cartas tem um baralho comum, sem os curingas?',['52','54','48','40'],0,'Vida'],
+  ['De quantos em quantos anos acontece a Copa do Mundo?',['4','2','3','5'],0,'Vida'],
+  ['Qual é a montanha mais alta do mundo?',['Everest','K2','Aconcágua','Kilimanjaro'],0,'Vida'],
+  ['Qual é a capital da Argentina?',['Buenos Aires','Montevidéu','Santiago','Assunção'],0,'Vida'],
+  ['Qual é o maior país do mundo em área?',['Rússia','Canadá','China','Brasil'],0,'Vida']
  ]
 },
 td:{
@@ -570,7 +615,7 @@ function qHead(q, players){
     case 'nunca':return `<div class="qhead"><span class="pre">Eu nunca…</span><span class="main">${esc(q.text)}</span></div>`;
     case 'pol':  return `<div class="qhead"><span class="pre">🔥 Polêmica — concorda?</span><span class="main">“${esc(q.text)}”</span></div>`;
     case 'io':   return `<div class="qhead"><span class="pre">Você prefere…</span><span class="main">${esc(q.a)} <i>ou</i> ${esc(q.b)}?</span></div>`;
-    case 'quiz': return `<div class="qhead"><span class="pre">🧠 Quiz${q.theme==='picante'||q.theme==='pesado'?' +18':''}</span><span class="main">${esc(q.text)}</span></div>`;
+    case 'quiz': return `<div class="qhead"><span class="pre">🧠 Quiz${q.cat?' · '+esc(q.cat):''}</span><span class="main">${esc(q.text)}</span></div>`;
     case 'td': {
       const t=P(q.target);
       if(q.stage==='choose') return `<div class="qhead"><span class="pre">🎲 Verdade ou desafio</span><span class="main">Vez de <i>${esc(t?.name||'?')}</i> ${t?t.emoji:''}</span></div>`;
@@ -715,6 +760,7 @@ function pool(mode){
   const th = S.settings.themes, n = S.players.length;
   if((mode==='mp'||mode==='td') && n<2) return [];
   if(mode==='td') return th.some(t=>(DATA.td.verdade[t]||[]).length||(DATA.td.desafio[t]||[]).length) ? [1] : [];
+  if(mode==='quiz') return DATA.quiz.geral.map((item,i)=>({id:'quiz:'+i, theme:null, item}));
   const out=[];
   for(const t of th) (DATA[mode][t]||[]).forEach((item,i)=>out.push({id:`${mode}:${t}:${i}`, theme:t, item}));
   return out;
@@ -739,7 +785,7 @@ function pickQuestion(){
   if(mode==='io') return {mode, theme:c.theme, a:it[0], b:it[1]};
   if(mode==='quiz'){
     const order = shuffle([0,1,2,3]);
-    return {mode, theme:c.theme, text:it[0], opts:order.map(i=>it[1][i]), correct:order.indexOf(it[2])};
+    return {mode, theme:null, cat:it[3], text:it[0], opts:order.map(i=>it[1][i]), correct:order.indexOf(it[2])};
   }
   return {mode, theme:c.theme, text:it};
 }
@@ -841,7 +887,7 @@ function hostLobby(){
       <div class="sec"><h3>Modos de jogo <em>sorteados a cada rodada</em></h3>
         <div class="modes">${Object.entries(MODES).map(([k,m])=>`<button class="mode ${s.modes.includes(k)?'on':''}" data-a="mode" data-v="${k}"><span class="e">${m.e}</span><b>${m.name}</b><i>${m.desc}</i></button>`).join('')}</div></div>
       <div class="sec"><h3>Temas</h3>
-        <div class="chips">${Object.entries(THEMES).map(([k,t])=>`<button class="chip ${s.themes.includes(k)?'on':''} ${k==='geral'?'g':''}" data-a="theme" data-v="${k}">${t.e} ${t.label}</button>`).join('')}</div></div>
+        <div class="chips">${Object.entries(THEMES).map(([k,t])=>`<button class="chip ${s.themes.includes(k)?'on':''}" data-a="theme" data-v="${k}">${t.e} ${t.label}</button>`).join('')}</div></div>
       <div class="optrow">
         <div><div class="lbl">Rodadas</div><div class="seg">${[10,15,20,30,50].map(r=>`<button class="${s.rounds===r?'on':''}" data-a="rounds" data-v="${r}">${r}</button>`).join('')}</div></div>
         <div><div class="lbl">Tempo por pergunta</div><div class="seg">${[20,30,45,60].map(r=>`<button class="${s.time===r?'on':''}" data-a="time" data-v="${r}">${r}s</button>`).join('')}</div></div>

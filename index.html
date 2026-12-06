@@ -149,6 +149,18 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .sdesc{display:block;font:500 14px/1.3 'DM Sans';opacity:.85;margin-top:3px}
 .pl .crime{grid-template-columns:1fr}.pl .crime .story,.pl .crime .clues{font-size:16px;padding:16px}
 .pl .sus{grid-template-columns:1fr 1fr}
+.secret{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:26px 18px;border-radius:24px;background:linear-gradient(150deg,var(--lime),#7bd31a);color:#12081d}
+.secret b{font:800 40px/1.05 'Bricolage Grotesque'}.secret small{font-weight:700;opacity:.8}
+.secret.imp{background:linear-gradient(150deg,var(--pink),var(--vio));color:#fff}.secret span{font-size:20px}.secret i{font-style:normal;font-weight:800;background:#0003;padding:2px 10px;border-radius:8px}
+.scale{display:flex;flex-direction:column;gap:10px}
+.scl{display:flex;justify-content:space-between;gap:10px;font:800 clamp(15px,1.4vw,24px) 'Bricolage Grotesque'}
+.bar2{position:relative;height:64px;border-radius:18px;background:linear-gradient(90deg,var(--cyan),var(--vio) 50%,var(--pink))}
+.bar2 .zone{position:absolute;top:0;bottom:0;background:#ffffff40;border:2px dashed #fff;border-radius:10px}
+.bar2 .tgt{position:absolute;top:-8px;bottom:-8px;width:6px;margin-left:-3px;background:#fff;border-radius:4px;box-shadow:0 0 12px #fff}
+.bar2 .mk{position:absolute;top:50%;transform:translate(-50%,-50%)}
+.range{width:100%;height:44px;accent-color:var(--lime)}
+.pset{display:flex;flex-direction:column;gap:8px;padding:16px;border-radius:22px;background:var(--card);border:1px solid var(--line)}
+.pset h3{font-size:20px}.pset .lbl{margin:8px 0 0}.pset .chip{padding:9px 13px;font-size:14px}
 /* results (shared) */
 .res{display:flex;flex-direction:column;gap:12px}
 .bar{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center}
@@ -271,7 +283,8 @@ const MODES = {
   pol:  {name:'Polêmica',             e:'🔥', desc:'Concorda ou discorda? Treta garantida'},
   quiz: {name:'Quiz',                 e:'🧠', desc:'Conhecimentos gerais: Brasil, animais, escola e vida'},
   td:   {name:'Verdade ou desafio',   e:'🎲', desc:'Um sorteado encara — a galera julga'},
-  crime:{name:'Caso de crime',        e:'🕵️', desc:'Todo mundo lê o caso e acusa o culpado'},
+  imp:  {name:'Impostor',             e:'🤫', desc:'Todos sabem a palavra, menos o impostor (que só tem uma dica)'},
+  tm:   {name:'Termômetro',           e:'🌡️', desc:'Um dá a dica, a galera acerta o ponto na escala'},
   chute:{name:'Chute certo',          e:'🎯', desc:'Ganha quem chutar o número mais perto'},
 };
 
@@ -590,7 +603,9 @@ td:{
  }
 }
 };
-DATA.crime = [{"t": "O celular sumido da festa", "s": "Na festa da Bia, o celular dela sumiu da mesa da cozinha entre 23h e 23h15. O chão da cozinha tinha acabado de ser lavado.", "c": ["Pegadas de tênis molhado saem da cozinha e vão direto até a varanda.", "A Duda passou a festa inteira descalça.", "O celular foi achado escondido num vaso da varanda."], "p": [["Rafa", "Diz que ficou a noite toda na varanda e nem entrou na casa."], ["Caio", "Diz que estava no banheiro das 23h às 23h20."], ["Lara", "Estava dançando na sala; várias pessoas viram."], ["Duda", "Diz que só foi na cozinha pegar gelo, às 22h."]], "a": 0, "w": "As pegadas de tênis saem da cozinha e terminam na varanda, onde o celular foi escondido. Rafa jurou que nunca entrou na casa, mas foi o único que ficou na varanda. A Duda estava descalça e não deixaria pegada de tênis."}, {"t": "O bolo mordido", "s": "No aniversário da Gabi, alguém cortou e comeu um pedaço do bolo de chocolate às 19h, antes dos parabéns.", "c": ["Tinha glitter rosa grudado no cabo da faca.", "O bolo era de chocolate puro.", "O pedaço sumiu exatamente às 19h."], "p": [["Ju", "Fez as unhas com glitter rosa à tarde."], ["Pedro", "É alérgico a chocolate."], ["Nanda", "Chegou às 20h; o app de corrida confirma."], ["Leo", "Estava ao vivo numa live das 18h às 21h."]], "a": 0, "w": "O glitter rosa na faca entrega a Ju. Pedro não come chocolate, Nanda chegou depois e Leo estava ao vivo na live."}, {"t": "Morte no apartamento 302", "s": "Rodrigo foi achado morto no apartamento às 22h. A perícia diz que ele morreu por volta das 21h. A porta foi aberta com chave, sem arrombamento.", "c": ["Na mesa havia duas taças de vinho; uma tinha marca de batom vermelho.", "Depois das 19h, ninguém foi anunciado na portaria: quem subiu tinha a chave.", "Rodrigo não usava batom."], "p": [["Clara", "Vizinha, tem a chave reserva e só usa batom vermelho."], ["Marcos", "Ex-sócio, foi anunciado às 18h e saiu às 18h30."], ["Tiago", "Irmão, estava em outra cidade (fotos com localização)."], ["Sônia", "Diarista, tem chave, mas só trabalha de manhã e não bebe álcool."]], "a": 0, "w": "Quem subiu depois das 19h tinha chave, e quem bebeu com Rodrigo deixou batom vermelho na taça. Só a Clara tem a chave E usa batom vermelho. Marcos saiu cedo, Tiago estava longe e Sônia não bebe."}, {"t": "O roubo na joalheria", "s": "De madrugada, o cofre da joalheria foi aberto e esvaziado. O alarme foi desligado com o código, sem quebrar nada.", "c": ["O código do alarme só os funcionários sabem.", "Os arranhões no cofre mostram que quem abriu é canhoto.", "A câmera mostra uma pessoa de capuz com cerca de 1,60 m."], "p": [["Lia", "Vendedora, canhota, 1,60 m."], ["Paulo", "Gerente, canhoto, 1,85 m."], ["Beto", "Segurança, destro, 1,62 m."], ["Vera", "Cliente fiel, canhota, 1,58 m."]], "a": 0, "w": "Precisava saber o código (funcionário), ser canhoto e ter uns 1,60 m. Vera não sabe o código, Paulo é alto demais e Beto é destro. Sobra a Lia."}, {"t": "Veneno no café da firma", "s": "O Dr. Álvaro passou mal depois do café das 9h. O veneno estava no pote de adoçante, que só ele usa.", "c": ["O pote de adoçante foi trocado por volta das 8h40.", "A câmera do corredor mostra: Mel entrou na copa às 8h35 e saiu às 8h37.", "Jorge entrou na copa às 8h38 e saiu às 8h45."], "p": [["Jorge", "Contador, diz que só foi esquentar a marmita."], ["Mel", "Estagiária, diz que só pegou água."], ["Rita", "Secretária, chegou atrasada às 9h10."], ["Henrique", "Sócio, estava viajando a semana toda."]], "a": 0, "w": "O adoçante foi trocado às 8h40. Nessa hora, só o Jorge estava na copa (de 8h38 a 8h45). Mel já tinha saído, Rita ainda não tinha chegado e Henrique estava viajando."}, {"t": "A pichação na escola", "s": "O muro da escola amanheceu pichado de verde. A pichação aconteceu por volta das 2h da manhã.", "c": ["A câmera da padaria mostra uma bicicleta vermelha passando às 1h55.", "Uma lata de spray verde foi achada perto do muro.", "Quem pichou fugiu pedalando."], "p": [["Nico", "Tem bicicleta vermelha; diz que dormiu cedo."], ["Gui", "Tem bicicleta azul."], ["Tati", "Tem bicicleta vermelha, mas estava viajando (passagem comprovada)."], ["Bela", "Não sabe andar de bicicleta."]], "a": 0, "w": "O culpado fugiu numa bicicleta vermelha. Só Nico e Tati têm uma, mas Tati estava viajando. O \"dormi cedo\" do Nico não tem como provar."}, {"t": "O sumiço do cachorro Pipoca", "s": "O cachorro Pipoca sumiu do quintal fechado durante a tarde. Ninguém da rua ouviu um único latido.", "c": ["O portão só abre com o controle remoto.", "Pipoca late sem parar pra qualquer estranho.", "Tinha pelos de gato no quintal, e na casa não tem gato."], "p": [["Carol", "Ex-namorada do dono, ainda tem o controle e tem 3 gatos."], ["Lu", "Prima, tem o controle, é alérgica a gato."], ["Sr. Zé", "Vizinho que o Pipoca odeia; late sempre que ele passa."], ["Davi", "Entregador novo da rua."]], "a": 0, "w": "Sem latido, foi alguém que o Pipoca conhece; o portão exigia o controle; e ficaram pelos de gato. Carol e Lu têm o controle e são conhecidas, mas só a Carol tem gatos."}, {"t": "A morte do milionário na piscina", "s": "Seu Augusto, de 70 anos, foi achado afogado na piscina de casa à meia-noite. A família diz que foi acidente.", "c": ["Augusto foi campeão de natação e nadava todo dia.", "O exame achou uma dose forte de remédio pra dormir no sangue dele.", "O remédio estava no chá que ele tomou às 22h."], "p": [["Helena", "Esposa, preparou o chá das 22h."], ["Silas", "Mordomo, estava de folga num bar (a comanda prova)."], ["Felipe", "Sobrinho herdeiro, estava fazendo live até 1h."], ["Dra. Íris", "Médica que receitou o remédio, não estava na casa."]], "a": 0, "w": "Um campeão de natação não se afoga à toa: ele foi dopado pelo chá das 22h. Quem fez o chá foi a Helena. Os outros estavam longe ou com álibi."}, {"t": "O Pix da Dona Neide", "s": "Saíram R$ 5 mil da conta da Dona Neide às 15h, pelo celular dela. Ela estava no cabeleireiro e tinha deixado o celular em casa.", "c": ["O celular tem senha, e só a família sabe.", "O Pix foi pra uma loja de itens de jogo online.", "A Rose bateu ponto no trabalho às 13h e saiu às 18h."], "p": [["Kauã", "Neto, sabe a senha; estava em casa jogando."], ["Rose", "Filha, sabe a senha; estava trabalhando."], ["Fábio", "Genro, sabe a senha; levou a Dona Neide ao cabeleireiro e ficou lá."], ["Graça", "Vizinha, não sabe a senha."]], "a": 0, "w": "Tinha que saber a senha e estar em casa às 15h. Rose estava no trabalho, Fábio estava no cabeleireiro e Graça não sabe a senha. Kauã estava em casa, e o dinheiro foi pra uma loja de jogo."}, {"t": "As fotos vazadas do grupo", "s": "Fotos privadas do grupo de amigos foram postadas por um perfil fake à meia-noite.", "c": ["O post foi feito de um celular Android.", "Quem postou estava usando o Wi-Fi do Bar do Zé.", "O e-mail do perfil fake termina em 1998, o ano de nascimento de quem criou."], "p": [["Matheus", "Android, nasceu em 1998, estava no Bar do Zé."], ["Lívia", "iPhone, nasceu em 1998, estava no Bar do Zé."], ["Sofia", "Android, nasceu em 2000, estava no Bar do Zé."], ["Enzo", "Android, nasceu em 1998, estava em casa."]], "a": 0, "w": "Só o Matheus cumpre as três pistas: Android, nascido em 1998 e no Bar do Zé. Lívia usa iPhone, Sofia nasceu em 2000 e Enzo estava em casa."}, {"t": "O furto da marmita", "s": "Na firma, a marmita de feijoada do Seu Carlos sumiu da geladeira entre 11h e 12h.", "c": ["A marmita vazia foi achada no lixo do 2º andar.", "Tinha farofa caída no teclado de um computador do 2º andar.", "Quem comeu é vegetariano? Não: comeu tudo, até a linguiça."], "p": [["Wesley", "Trabalha no 2º andar, come carne."], ["Paula", "Trabalha no 2º andar, é vegetariana."], ["Bruno", "Trabalha no térreo, come carne."], ["Kátia", "Trabalha no 2º andar, mas estava de férias."]], "a": 0, "w": "A marmita foi comida no 2º andar e com linguiça e tudo. Paula é vegetariana, Kátia estava de férias e Bruno fica no térreo. Sobra o Wesley."}, {"t": "Incêndio na barraca de São João", "s": "A barraca de comidas do arraial pegou fogo às 21h30, logo depois de fechar. Os bombeiros dizem que foi de propósito.", "c": ["O fogo começou com álcool jogado atrás da barraca.", "Uma testemunha viu alguém de chapéu de palha com camisa xadrez vermelha correndo às 21h25.", "O dono da barraca concorrente estava furioso porque perdeu clientes."], "p": [["Toninho", "Dono da barraca concorrente, de camisa xadrez vermelha."], ["Zefa", "Dona da barraca, tem seguro, mas estava no palco cantando às 21h25."], ["Juninho", "Ajudante, usava camisa xadrez azul."], ["Seu Biu", "Sanfoneiro, tocava ao vivo no palco das 21h às 22h."]], "a": 0, "w": "A testemunha viu camisa xadrez vermelha às 21h25, e Toninho tinha motivo e a roupa certa. Zefa e Seu Biu estavam no palco, e Juninho usava camisa azul."}];
+DATA.imp = {"comidas": {"l": "Comidas", "e": "🍕", "w": [["Pizza", "Forno"], ["Feijoada", "Sábado"], ["Coxinha", "Gota"], ["Açaí", "Tigela"], ["Tapioca", "Goma"], ["Brigadeiro", "Colher"], ["Pão de queijo", "Café"], ["Cuscuz", "Vapor"], ["Hambúrguer", "Camadas"], ["Sushi", "Arroz"], ["Pipoca", "Barulho"], ["Churrasco", "Domingo"], ["Lasanha", "Travessa"], ["Macarrão", "Garfo"], ["Sorvete", "Derrete"]]}, "lugares": {"l": "Lugares", "e": "📍", "w": [["Praia", "Areia"], ["Hospital", "Espera"], ["Escola", "Sino"], ["Shopping", "Escada"], ["Aeroporto", "Fila"], ["Igreja", "Silêncio"], ["Academia", "Espelho"], ["Cemitério", "Flores"], ["Balada", "Pulseira"], ["Cinema", "Escuro"], ["Supermercado", "Carrinho"], ["Banheiro", "Papel"], ["Padaria", "Manhã"], ["Estádio", "Grito"], ["Motel", "Discreto"]]}, "profissoes": {"l": "Profissões", "e": "👷", "w": [["Médico", "Plantão"], ["Professor", "Quadro"], ["Policial", "Noite"], ["Bombeiro", "Escada"], ["Motorista de Uber", "Avaliação"], ["Dentista", "Cadeira"], ["Cozinheiro", "Calor"], ["Advogado", "Papel"], ["Pedreiro", "Massa"], ["Piloto", "Altura"], ["Garçom", "Gorjeta"], ["Cabeleireiro", "Espelho"], ["Streamer", "Câmera"], ["Padeiro", "Madrugada"], ["Jogador de futebol", "Contrato"]]}, "animais": {"l": "Animais", "e": "🐾", "w": [["Cachorro", "Fiel"], ["Gato", "Independente"], ["Galinha", "Quintal"], ["Tubarão", "Medo"], ["Jacaré", "Lagoa"], ["Papagaio", "Repete"], ["Vaca", "Pasto"], ["Macaco", "Galho"], ["Cobra", "Silêncio"], ["Elefante", "Memória"], ["Barata", "Nojo"], ["Pinguim", "Gelo"], ["Cavalo", "Sela"], ["Coruja", "Noite"], ["Abelha", "Flor"]]}, "objetos": {"l": "Objetos", "e": "📦", "w": [["Celular", "Bateria"], ["Guarda-chuva", "Esquecido"], ["Geladeira", "Ímã"], ["Espelho", "Vaidade"], ["Escova de dente", "Rotina"], ["Controle remoto", "Sofá"], ["Chinelo", "Mãe"], ["Travesseiro", "Fofo"], ["Carregador", "Tomada"], ["Óculos", "Nariz"], ["Relógio", "Pulso"], ["Mochila", "Costas"], ["Vassoura", "Canto"], ["Fone de ouvido", "Fio"], ["Cadeado", "Segredo"]]}, "famosos": {"l": "Famosos BR", "e": "⭐", "w": [["Neymar", "Queda"], ["Anitta", "Empresária"], ["Silvio Santos", "Aviãozinho"], ["Xuxa", "Nave"], ["Faustão", "Errou"], ["Pelé", "Mil"], ["Ivete Sangalo", "Carnaval"], ["Galvão Bueno", "Haja"], ["Gusttavo Lima", "Embaixador"], ["Ronaldinho", "Sorriso"], ["Whindersson Nunes", "Piauí"], ["Marília Mendonça", "Sofrência"], ["Ana Maria Braga", "Manhã"], ["Casimiro", "Reage"], ["Luva de Pedreiro", "Receba"]]}, "picante": {"l": "+18", "e": "🔞", "w": [["Motel", "Espelho"], ["Camisinha", "Farmácia"], ["Algema", "Metal"], ["Nude", "Galeria"], ["Vibrador", "Pilha"], ["Lingerie", "Renda"], ["Ménage", "Matemática"], ["Ex", "Passado"], ["Chupão", "Gola"], ["Strip-tease", "Música"], ["Ressaca", "Domingo"], ["Sexting", "Madrugada"], ["OnlyFans", "Assinatura"], ["Preliminares", "Paciência"], ["Amante", "Segredo"]]}};
+DATA.tm = [["Comportado", "Safado"], ["Romântico", "Pervertido"], ["Broxante", "Excitante"], ["Red flag", "Green flag"], ["Cantada péssima", "Cantada perfeita"], ["Pecado leve", "Pecado pesado"], ["Lugar péssimo pra transar", "Lugar ótimo pra transar"], ["Mentira inocente", "Mentira imperdoável"], ["Normal", "Bizarro"], ["Brega", "Chique"], ["Bebida fraca", "Bebida forte"], ["Superestimado", "Subestimado"], ["Fácil de pegar", "Difícil de pegar"], ["Inofensivo", "Perigoso"], ["Inútil", "Essencial"], ["Barato", "Caro"], ["Vergonha alheia", "Orgulho"], ["Comida ruim", "Comida perfeita"], ["Famoso sem graça", "Famoso gato"], ["Hábito nojento", "Hábito fofo"], ["Fofoca leve", "Fofoca pesada"], ["Encontro desastroso", "Encontro dos sonhos"], ["Sem talento", "Talentoso"], ["Infantil", "Coisa de adulto"]];
+DATA.crime = [];
 DATA.chute = [["Em que ano o homem pisou na Lua pela primeira vez?", 1969, "", "ano"], ["Quantos metros de altura tem o Cristo Redentor (sem contar o pedestal)?", 30, "m", ""], ["Quantos quilômetros tem uma maratona?", 42, "km", "42,195 km"], ["Quantos dentes tem um adulto, contando os sisos?", 32, "dentes", ""], ["Quantos países fazem parte da ONU?", 193, "países", ""], ["Quantos metros de altura tem a Torre Eiffel?", 330, "m", "aprox."], ["Quantos litros de sangue tem um adulto, em média?", 5, "litros", "aprox."], ["Quantas teclas tem um piano comum?", 88, "teclas", ""], ["Quantos milhões de habitantes o Brasil tinha no Censo de 2022?", 203, "milhões", ""], ["Quantos anos o arquiteto Oscar Niemeyer viveu?", 104, "anos", ""], ["Em que ano saiu o primeiro iPhone?", 2007, "", "ano"], ["Quantos estados têm os Estados Unidos?", 50, "estados", ""], ["Em que ano a cidade de João Pessoa foi fundada?", 1585, "", "ano"], ["Quantos jogos terá a Copa do Mundo de 2026?", 104, "jogos", ""], ["Quantas toneladas pesa, em média, um elefante-africano macho adulto?", 6, "toneladas", "aprox."], ["Qual a velocidade máxima, em km/h, que o Usain Bolt atingiu numa corrida?", 44, "km/h", "aprox. 44,7"], ["Quantos idiomas existem no mundo, aproximadamente?", 7000, "idiomas", "aprox."], ["Quantos graus Celsius tem a superfície do Sol, aproximadamente?", 5500, "°C", "aprox."], ["Quantos quilômetros de litoral tem o Brasil?", 7400, "km", "aprox."], ["Quantos ossos tem o corpo de um bebê recém-nascido, aproximadamente?", 300, "ossos", "aprox."]];
 const PRENDAS = ['Bebe 2 goles 🍺','Vira um shot 🥃','Fica sem falar até a próxima rodada 🤐','Faz 10 agachamentos 🍑',
   'Conta um segredo pra roda 🤫','Deixa o grupo trocar sua foto de perfil por 24h 🖼️','Manda "oi sumido(a)" pro ex 📱'];
@@ -629,6 +644,8 @@ function qHead(q, players){
     case 'pol':  return `<div class="qhead"><span class="pre">🔥 Polêmica — concorda?</span><span class="main">“${esc(q.text)}”</span></div>`;
     case 'io':   return `<div class="qhead"><span class="pre">Você prefere…</span><span class="main">${esc(q.a)} <i>ou</i> ${esc(q.b)}?</span></div>`;
     case 'quiz': return `<div class="qhead"><span class="pre">🧠 Quiz${q.cat?' · '+esc(q.cat):''}</span><span class="main">${esc(q.text)}</span></div>`;
+    case 'imp': { const th=DATA.imp[q.impTheme]; return `<div class="qhead"><span class="pre">🤫 Impostor · tema ${th.e} ${th.l}</span><span class="main">${q.stage==='talk'?'Cada um fala UMA palavra sobre a palavra secreta':'Quem é o impostor?'}</span></div>`; }
+    case 'tm': { const ps=P(q.psychic); return `<div class="qhead"><span class="pre">🌡️ Termômetro · dica de ${esc(ps?.name||'?')}</span><span class="main">${q.stage==='clue'?`${esc(ps?.name||'?')} está pensando numa dica…`:`“${esc(q.clue)}”`}</span></div>`; }
     case 'crime': return `<div class="qhead"><span class="pre">🕵️ Caso: ${esc(q.title)}</span><span class="main">Quem é o culpado?</span></div>`;
     case 'chute': return `<div class="qhead"><span class="pre">🎯 Chute certo — quem chegar mais perto ganha</span><span class="main">${esc(q.text)}</span></div>`;
     case 'td': {
@@ -638,6 +655,11 @@ function qHead(q, players){
     }
   }
   return '';
+}
+function scaleHTML(q, marks, target){
+  return `<div class="scale"><div class="scl"><span>⬅️ ${esc(q.left)}</span><span>${esc(q.right)} ➡️</span></div>
+    <div class="bar2">${target!=null?`<div class="zone" style="left:${Math.max(0,target-10)}%;width:${Math.min(100,target+10)-Math.max(0,target-10)}%"></div><div class="tgt" style="left:${target}%"></div>`:''}
+    ${(marks||[]).map(m=>`<div class="mk" style="left:${m.x}%">${m.html}</div>`).join('')}</div></div>`;
 }
 const fmtN = n => Number(n).toLocaleString('pt-BR');
 function crimeBody(q, interactive){
@@ -674,6 +696,17 @@ function resultsHTML(st){
   if(R.mode==='quiz'){
     return `<div class="qopts">${q.opts.map((o,i)=>`<div class="qopt o${i} ${i===R.correct?'right':'dim'}"><span class="l">${'ABCD'[i]}</span>${esc(o)}<span class="n">${R.picks[i].length}</span></div>`).join('')}</div>
       <div style="margin-top:14px" class="ppl">${R.right.length?`<b class="d" style="font-size:20px">Acertaram:</b> ${R.right.map((id,k)=>{const p=P(id);return p?`<span class="ptag">${av(p,'sm')}${esc(p.name)}${k===0?' ⚡':''}</span>`:''}).join(' ')}`:'<span class="mut">Ninguém acertou 💀</span>'}</div>`;
+  }
+  if(R.mode==='imp'){
+    const imp=P(q.impostor), max=R.ranking[0]?.count||1;
+    return `<div class="verdict ${R.caught?'ok':'no'} pop">${R.caught?'PEGARAM O IMPOSTOR 🎯':'O IMPOSTOR ESCAPOU 🤫'}<small>Impostor: ${esc(imp?.name||'?')} ${imp?.emoji||''} · Palavra: <b>${esc(q.word)}</b> · Dica dele: ${esc(q.hint)}</small></div>
+      <div class="headline ${R.guessed?'bad':'neu'}" style="margin-top:12px">${R.guessPick?`O impostor chutou a palavra “${esc(R.guessPick)}” ${R.guessed?'e ACERTOU! +2 🔥':'e errou ❌'}`:'O impostor nem tentou adivinhar a palavra'}</div>
+      <div class="res" style="margin-top:12px">${R.ranking.map(r=>{const p=P(r.id); return p?`<div class="bar ${r.id===q.impostor?'top':''}"><div class="who">${av(p)}${esc(p.name)}${r.id===q.impostor?' 🤫':''}</div><div class="track"><div class="fill" style="width:${Math.max(8,r.count/max*100)}%;--c:${p.color}"></div><div class="meta"><span style="color:#fff;text-shadow:0 1px 4px #000a">${r.count} voto${r.count>1?'s':''}</span><span class="vs2">${anon?'':r.voters.map(v=>av(P(v),'sm')).join('')}</span></div></div></div>`:''}).join('')}</div>`;
+  }
+  if(R.mode==='tm'){
+    const marks = R.guesses.map(o=>{const p=P(o.id); return {x:o.g, html:p?av(p,'sm'):''}});
+    return scaleHTML(q, marks, q.target) + `<div class="rank" style="margin-top:14px">${R.guesses.map((o,i)=>{const p=P(o.id); return p?`<div class="r ${o.pts?'mine':''}"><span class="n">${i+1}º</span>${av(p,'sm')}${esc(p.name)}<span class="s">${o.pts?`+${o.pts}`:'<span class="mut">longe 😬</span>'}</span></div>`:''}).join('')||'<span class="mut">Ninguém chutou 😴</span>'}</div>
+      <p class="mut" style="margin-top:8px">O alvo era ${q.target}. Quem deu a dica ganha +1 por cada chute perto.</p>`;
   }
   if(R.mode==='crime'){
     const cul=q.opts[R.correct];
@@ -715,14 +748,17 @@ function connect(code, onMsg, onReady){
 let S;
 function freshState(keepPlayers){
   const code = Array.from({length:4},()=> 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*32)]).join('');
-  return {code, phase:'lobby', players:[], settings:{modes:['mp','nunca','io','pol','quiz','td','crime','chute'], themes:['pesado','picante'], rounds:20, time:30, anon:false},
-    round:0, q:null, answers:{}, results:null, used:{}, stats:{}, vip:null, deadlineAt:0, timeTotal:0, lastMode:null, tdTurns:{}, awards:null, v2:1, v3:1};
+  return {code, phase:'lobby', players:[], settings:{modes:['mp','nunca','io','pol','quiz','td','imp','tm','chute'], impTheme:'mix', themes:['pesado','picante'], rounds:20, time:30, anon:false},
+    round:0, q:null, answers:{}, results:null, used:{}, stats:{}, vip:null, deadlineAt:0, timeTotal:0, lastMode:null, tdTurns:{}, awards:null, v2:1, v3:1, v4:1, tmTurns:{}};
 }
 function hostInit(){
   const saved = store.get('sf_host');
   S = (saved && saved.S && Date.now()-saved.ts < 8*3600e3) ? saved.S : freshState();
   if(!S.v2){ S.v2=1; S.settings.themes=['pesado','picante']; }
+  if(!S.v4){ S.v4=1; S.tmTurns={}; S.settings.impTheme='mix'; ['imp','tm'].forEach(m=>{ if(!S.settings.modes.includes(m)) S.settings.modes.push(m); }); }
   if(!S.v3){ S.v3=1; ['crime','chute'].forEach(m=>{ if(!S.settings.modes.includes(m)) S.settings.modes.push(m); }); }
+  S.settings.modes = S.settings.modes.filter(m=>MODES[m]);
+  S.tmTurns ||= {};
   connect(S.code, onPlayerMsg, pushState);
   setInterval(hostTick, 250);
   setInterval(pushState, 2500);
@@ -736,11 +772,11 @@ function hostInit(){
 function save(){ store.set('sf_host', {S, ts:Date.now()}); }
 function pub(){
   let q = S.q ? {...S.q} : null;
-  if(q && S.phase==='question'){ delete q.correct; delete q.why; delete q.ans; delete q.note; }
+  if(q && S.phase==='question'){ delete q.correct; delete q.why; delete q.ans; delete q.note; delete q.word; delete q.impostor; delete q.target; }
   return {code:S.code, phase:S.phase, players:S.players, round:S.round, total:S.settings.rounds, anon:S.settings.anon,
     adult:true, q, answered:Object.keys(S.answers),
     timeLeft: S.deadlineAt ? Math.max(0,S.deadlineAt-Date.now()) : 0, timeTotal:S.timeTotal,
-    results: S.phase==='reveal' ? S.results : null, vip:S.vip, awards:S.awards};
+    results: S.phase==='reveal' ? S.results : null, vip:S.vip, awards:S.awards, settings:S.settings};
 }
 function pushState(){ if(chReady) ch.send({type:'broadcast', event:'s', payload:pub()}); }
 function changed(){ save(); pushState(); hostRender(); }
@@ -765,13 +801,20 @@ function onPlayerMsg(m){
     }
     case 'start': if(m.id===S.vip && S.phase==='lobby') startGame(); break;
     case 'next':  if(m.id===S.vip && S.phase==='reveal') nextRound(); break;
+    case 'go':    if(m.id===S.vip) impVote(); break;
+    case 'clue':  if(S.phase==='question' && S.q?.mode==='tm' && m.id===S.q.psychic) tmClue(m.v); break;
+    case 'rematch': if(m.id===S.vip && S.phase==='final') startGame(); break;
+    case 'lobby': if(m.id===S.vip && S.phase==='final') hostAction('again'); break;
+    case 'set':   if(m.id===S.vip && S.phase==='lobby') applySetting(m.k, m.v); break;
     case 'td':    if(S.phase==='question' && S.q?.mode==='td' && S.q.stage==='choose' && m.id===S.q.target) tdChoose(m.v); break;
     case 'answer': {
       if(!p || S.phase!=='question' || S.answers[m.id]) return;
       const q=S.q;
       if(q.mode==='td' && (q.stage!=='card' || m.id===q.target)) return;
+      if(q.mode==='imp' && q.stage!=='vote') return;
+      if(q.mode==='tm' && (q.stage!=='guess' || m.id===q.psychic)) return;
       S.answers[m.id] = {v:m.v, t:Date.now()};
-      const expected = q.mode==='td' ? S.players.length-1 : S.players.length;
+      const expected = (q.mode==='td'||q.mode==='tm') ? S.players.length-1 : S.players.length;
       changed();
       if(Object.keys(S.answers).length >= expected){
         const key = S.round+':'+(q.stage||'');
@@ -784,6 +827,8 @@ function onPlayerMsg(m){
 function hostTick(){
   if(S.phase==='question' && S.deadlineAt && Date.now()>=S.deadlineAt){
     if(S.q.mode==='td' && S.q.stage==='choose') tdChoose(rnd(['verdade','desafio']));
+    else if(S.q.mode==='imp' && S.q.stage==='talk') impVote();
+    else if(S.q.mode==='tm' && S.q.stage==='clue') tmClue('');
     else reveal();
   }
   updateTimers(S.deadlineAt, S.timeTotal);
@@ -794,6 +839,8 @@ function pool(mode){
   const th = S.settings.themes, n = S.players.length;
   if((mode==='mp'||mode==='td') && n<2) return [];
   if(mode==='td') return th.some(t=>(DATA.td.verdade[t]||[]).length||(DATA.td.desafio[t]||[]).length) ? [1] : [];
+  if(mode==='imp'){ if(n<3) return []; const ks = S.settings.impTheme==='mix' ? Object.keys(DATA.imp) : [S.settings.impTheme]; const out=[]; ks.forEach(k=>DATA.imp[k].w.forEach((w,i)=>out.push({id:'imp:'+k+':'+i, theme:k, item:w}))); return out; }
+  if(mode==='tm') return DATA.tm.map((item,i)=>({id:'tm:'+i, item}));
   if(mode==='crime') return DATA.crime.map((item,i)=>({id:'crime:'+i, item}));
   if(mode==='chute') return DATA.chute.map((item,i)=>({id:'chute:'+i, item}));
   if(mode==='quiz') return DATA.quiz.geral.map((item,i)=>({id:'quiz:'+i, theme:null, item}));
@@ -820,6 +867,18 @@ function pickQuestion(){
   const c = pickFrom(pool(mode)), it=c.item;
   if(mode==='io') return {mode, theme:c.theme, a:it[0], b:it[1]};
   if(mode==='crime'){ const order=shuffle([0,1,2,3]); return {mode, theme:null, title:it.t, story:it.s, clues:it.c, opts:order.map(i=>it.p[i]), correct:order.indexOf(it.a), why:it.w}; }
+  if(mode==='imp'){
+    const impostor = rnd(S.players).id, starter = rnd(S.players.filter(p=>p.id!==impostor)).id;
+    const others = shuffle(DATA.imp[c.theme].w.filter(w=>w[0]!==it[0])).slice(0,5).map(w=>w[0]);
+    const cards={}; S.players.forEach(p=>cards[p.id] = p.id===impostor ? {imp:1, hint:it[1]} : {w:it[0]});
+    return {mode, theme:null, impTheme:c.theme, word:it[0], hint:it[1], impostor, starter, stage:'talk', cards, guessOpts:shuffle([it[0],...others])};
+  }
+  if(mode==='tm'){
+    const min = Math.min(...S.players.map(p=>S.tmTurns[p.id]||0));
+    const psy = rnd(S.players.filter(p=>(S.tmTurns[p.id]||0)===min)).id; S.tmTurns[psy]=(S.tmTurns[psy]||0)+1;
+    const target = 5+Math.floor(Math.random()*91);
+    return {mode, theme:null, left:it[0], right:it[1], psychic:psy, target, psy:{id:psy, target}, stage:'clue', clue:null};
+  }
   if(mode==='chute') return {mode, theme:null, text:it[0], ans:it[1], unit:it[2], note:it[3]};
   if(mode==='quiz'){
     const order = shuffle([0,1,2,3]);
@@ -835,10 +894,12 @@ function tdChoose(choice){
   Object.assign(S.q, {stage:'card', choice, text:c.item, theme:c.theme});
   S.answers={}; setDeadline(90); changed();
 }
+function impVote(){ if(S.phase!=='question'||S.q.mode!=='imp'||S.q.stage!=='talk') return; S.q.stage='vote'; S.answers={}; setDeadline(Math.max(30,S.settings.time)); changed(); }
+function tmClue(text){ if(S.phase!=='question'||S.q.mode!=='tm'||S.q.stage!=='clue') return; S.q.clue=String(text||'').trim().slice(0,40)||'(sem dica 🤐)'; S.q.stage='guess'; S.answers={}; setDeadline(Math.max(30,S.settings.time)); changed(); }
 function startGame(){
   if(S.players.length<2){ toast('Precisa de pelo menos 2 pessoas na roda'); return; }
   if(!S.settings.modes.some(m=>pool(m).length)){ toast('Nenhum modo combina com os temas escolhidos'); return; }
-  S.players.forEach(p=>p.score=0); S.stats={}; S.round=0; S.tdTurns={}; S.awards=null;
+  S.players.forEach(p=>p.score=0); S.stats={}; S.round=0; S.tdTurns={}; S.tmTurns={}; S.awards=null; S.used={};
   nextRound();
 }
 function nextRound(){
@@ -846,7 +907,7 @@ function nextRound(){
   const q = pickQuestion();
   if(!q) return finish();
   S.round++; S.q=q; S.answers={}; S.results=null; S.phase='question';
-  setDeadline(q.mode==='td' ? 25 : q.mode==='quiz' ? Math.min(S.settings.time,20) : q.mode==='crime' ? Math.max(90,S.settings.time*3) : q.mode==='chute' ? Math.max(30,S.settings.time) : S.settings.time);
+  setDeadline(q.mode==='td' ? 25 : q.mode==='quiz' ? Math.min(S.settings.time,20) : q.mode==='imp' ? Math.max(90,S.settings.time*3) : q.mode==='tm' ? 60 : q.mode==='chute' ? Math.max(30,S.settings.time) : S.settings.time);
   changed();
 }
 function reveal(){
@@ -870,6 +931,19 @@ function reveal(){
     const right = entries.filter(([,x])=>Number(x.v)===q.correct).sort((a,b)=>a[1].t-b[1].t).map(([id])=>id);
     right.forEach((id,i)=>{ addScore(id, i===0?3:2); stat(id).quiz++; });
     R={...R, picks, right, correct:q.correct};
+  } else if(q.mode==='imp'){
+    const map={}; let guessPick=null;
+    entries.forEach(([voter,a])=>{ const v=String(a.v); if(voter===q.impostor){ if(v[0]==='g') guessPick=q.guessOpts[+v.slice(1)]; return; } if(S.players.some(p=>p.id===v)) (map[v] ||= []).push(voter); });
+    const ranking = Object.entries(map).map(([id,voters])=>({id,count:voters.length,voters})).sort((a,b)=>b.count-a.count);
+    const max = ranking[0]?.count||0, top = ranking.filter(r=>r.count===max&&max>0).map(r=>r.id);
+    const caught = top.length===1 && top[0]===q.impostor, guessed = guessPick===q.word;
+    if(caught) (map[q.impostor]||[]).forEach(id=>addScore(id,2)); else { addScore(q.impostor,3); stat(q.impostor).imp=(stat(q.impostor).imp||0)+1; }
+    if(guessed) addScore(q.impostor,2);
+    R={...R, ranking, top, caught, guessed, guessPick};
+  } else if(q.mode==='tm'){
+    const guesses = entries.map(([id,x])=>({id, g:Math.max(0,Math.min(100,Number(x.v)))})).filter(o=>isFinite(o.g)).map(o=>({...o, d:Math.abs(o.g-q.target)})).sort((a,b)=>a.d-b.d);
+    guesses.forEach(o=>{ const pts = o.d<=5?4:o.d<=10?3:o.d<=20?2:0; o.pts=pts; addScore(o.id,pts); if(o.d<=10){ addScore(q.psychic,1); stat(o.id).tm=(stat(o.id).tm||0)+1; } });
+    R={...R, guesses};
   } else if(q.mode==='crime'){
     const picks=[[],[],[],[]]; entries.forEach(([id,x])=>{ const i=Number(x.v); if(picks[i]) picks[i].push(id); });
     const right = entries.filter(([,x])=>Number(x.v)===q.correct).sort((a,b)=>a[1].t-b[1].t).map(([id])=>id);
@@ -898,6 +972,8 @@ function finish(){
   if(x=best('votes'))  aw.push({e:'🎯',t:'Alvo da galera',id:x.id,s:`${x.v} votos no "mais provável"`});
   if(x=best('arregao'))aw.push({e:'🐔',t:'Arregão(ona)',id:x.id,s:`arregou ${x.v}x`});
   if(x=best('contra')) aw.push({e:'🙃',t:'Do contra',id:x.id,s:`ficou na minoria ${x.v}x`});
+  if(x=best('imp'))    aw.push({e:'🤫',t:'Impostor mestre',id:x.id,s:`escapou ${x.v}x`});
+  if(x=best('tm'))     aw.push({e:'🌡️',t:'Mesma sintonia',id:x.id,s:`${x.v} chutes quase perfeitos`});
   if(x=best('crime'))  aw.push({e:'🕵️',t:'Sherlock da roda',id:x.id,s:`desvendou ${x.v} crime${x.v>1?'s':''}`});
   if(x=best('chute'))  aw.push({e:'🎯',t:'Chute de mestre',id:x.id,s:`chegou mais perto ${x.v}x`});
   if(x=best('quiz'))   aw.push({e:'🧠',t:'Gênio da roda',id:x.id,s:`${x.v} acertos no quiz`});
@@ -931,8 +1007,8 @@ function hostLobby(){
       <div class="url">${esc(joinURL())}</div>
     </section>
     <section class="setup">
-      <div class="sec"><h3>Na roda <em>${n} ${n===1?'pessoa':'pessoas'} · clique pra remover</em></h3>
-        <div class="plist">${n ? S.players.map(p=>`<span class="pchip">${av(p)}${esc(p.name)}${p.id===S.vip?' <span class="crown" title="VIP: controla pelo celular">👑</span>':''}<button data-a="kick" data-v="${p.id}" title="Remover">✕</button></span>`).join('')
+      <div class="sec"><h3>Na roda <em>${n} ${n===1?'pessoa':'pessoas'} · clique no nome pra virar VIP 👑, no ✕ pra remover</em></h3>
+        <div class="plist">${n ? S.players.map(p=>`<span class="pchip">${av(p)}<button style="opacity:1;font-weight:700;font-size:16px" data-a="vip" data-v="${p.id}" title="Tornar VIP">${esc(p.name)}</button>${p.id===S.vip?' <span class="crown" title="VIP: controla pelo celular">👑</span>':''}<button data-a="kick" data-v="${p.id}" title="Remover">✕</button></span>`).join('')
           : `<div class="empty"><span style="font-size:28px">👀</span> Ninguém ainda… escaneia o QR com o celular de cada um.</div>`}</div></div>
       <div class="sec"><h3>Modos de jogo <em>sorteados a cada rodada</em></h3>
         <div class="modes">${Object.entries(MODES).map(([k,m])=>`<button class="mode ${s.modes.includes(k)?'on':''}" data-a="mode" data-v="${k}"><span class="e">${m.e}</span><b>${m.name}</b><i>${m.desc}</i></button>`).join('')}</div></div>
@@ -941,6 +1017,7 @@ function hostLobby(){
       <div class="optrow">
         <div><div class="lbl">Rodadas</div><div class="seg">${[10,15,20,30,50].map(r=>`<button class="${s.rounds===r?'on':''}" data-a="rounds" data-v="${r}">${r}</button>`).join('')}</div></div>
         <div><div class="lbl">Tempo por pergunta</div><div class="seg">${[20,30,45,60].map(r=>`<button class="${s.time===r?'on':''}" data-a="time" data-v="${r}">${r}s</button>`).join('')}</div></div>
+        ${s.modes.includes('imp')?`<div><div class="lbl">Tema do impostor</div><div class="seg">${impThemeBtns(s.impTheme,'imp')}</div></div>`:''}
         <div><div class="lbl">Votos</div><button class="tog ${s.anon?'on':''}" data-a="anon"><span class="sw"></span>${s.anon?'Anônimos 🕶️':'Revelados 👀'}</button></div>
       </div>
       ${s.themes.some(t=>t==='picante'||t==='pesado')?`<div class="warn18">🌶️ Tema +18 ligado: só para maiores de idade. Cada jogador confirma a idade ao entrar.</div>`:''}
@@ -949,6 +1026,7 @@ function hostLobby(){
     </section>
   </div></div>`;
 }
+function impThemeBtns(cur, act){ return [['mix','🎲 Aleatório'],...Object.entries(DATA.imp).map(([k,t])=>[k,t.e+' '+t.l])].map(([k,l])=>`<button class="${cur===k?'on':''}" data-a="${act}" data-v="${k}" data-k="imp">${l}</button>`).join(''); }
 function gameTop(){
   const q=S.q, m=MODES[q.mode], th=q.theme?THEMES[q.theme]:null;
   return `<div class="gtop"><div class="logo" style="font-size:24px">SEM<span>FILTRO</span></div>
@@ -972,6 +1050,10 @@ function hostGame(){
   if(q.mode==='io') body=`<div class="vs"><div class="side a pop">${esc(q.a)}</div><div class="or">OU</div><div class="side b pop" style="animation-delay:.1s">${esc(q.b)}</div></div>`;
   if(q.mode==='quiz') body=`<div class="qopts">${q.opts.map((o,i)=>`<div class="qopt o${i} pop" style="animation-delay:${i*.06}s"><span class="l">${'ABCD'[i]}</span>${esc(o)}</div>`).join('')}</div>`;
   if(q.mode==='crime') body = crimeBody(q,false);
+  if(q.mode==='imp'){ const st=P(q.starter); body = q.stage==='talk'
+    ? `<div class="tdbig">${av(st,'lg')}<div class="d" style="font-size:28px">Começa por <b>${esc(st?.name||'?')}</b> e segue a roda.<br><span class="mut">Todo mundo viu a palavra no celular — menos o impostor, que só tem uma dica. Falem uma palavra cada, sem entregar demais.</span></div></div>`
+    : `<div class="mut d" style="font-size:24px">🗳️ Votem no celular. O impostor tenta adivinhar a palavra.</div>`; }
+  if(q.mode==='tm') body = scaleHTML(q, [], null) + (q.stage==='clue'?`<div class="mut d" style="font-size:22px">🤫 Só ${esc(P(q.psychic)?.name||'')} sabe onde está o alvo. Ele digita uma dica no celular.</div>`:`<div class="mut d" style="font-size:22px">Arrasta no celular: onde “${esc(q.clue)}” fica nessa escala?</div>`);
   if(q.mode==='chute') body = `<div class="mut d" style="font-size:26px">✍️ Cada um digita seu chute no celular…</div>`;
   if(q.mode==='td'){
     const t=P(q.target);
@@ -979,14 +1061,14 @@ function hostGame(){
       ? `<div class="tdbig">${av(t,'lg')}<div class="d" style="font-size:30px">está escolhendo no celular… <span class="mut">verdade ou desafio?</span></div></div>`
       : `<div class="tdcard ${q.choice} pop">${esc(q.text)}</div><div class="mut" style="font-size:20px">A galera vota no celular: cumpriu ✅ ou arregou 🐔?</div>`;
   }
-  const voters = q.mode==='td' ? (q.stage==='card' ? S.players.filter(p=>p.id!==q.target) : []) : S.players;
+  const voters = q.mode==='td' ? (q.stage==='card' ? S.players.filter(p=>p.id!==q.target) : []) : q.mode==='imp' ? (q.stage==='vote'?S.players:[]) : q.mode==='tm' ? (q.stage==='guess'?S.players.filter(p=>p.id!==q.psychic):[]) : S.players;
   const done = Object.keys(S.answers).length;
   return `<div class="host">${gameTop()}<div class="stage">
     <div class="qrow">${qHead(q,S.players)}${ringHTML()}</div>
     ${body}
     ${voters.length?`<div class="answered"><span class="count">${done}/${voters.length} responderam</span>${voters.map(p=>`<span class="av ${S.answers[p.id]?'done':''}" style="--c:${p.color}" title="${esc(p.name)}">${p.emoji}</span>`).join('')}</div>`:''}
     <div class="hctrl"><button class="ghost" data-a="skip">Pular pergunta</button><div class="sp"></div>
-      ${q.mode==='td'&&q.stage==='choose'?'':`<button class="btn vio" data-a="reveal">Revelar agora</button>`}</div>
+      ${q.mode==='imp'&&q.stage==='talk'?`<button class="btn big pink" data-a="go">Ir pra votação 🗳️</button>`:(q.mode==='td'&&q.stage==='choose')||(q.mode==='tm'&&q.stage==='clue')?'':`<button class="btn vio" data-a="reveal">Revelar agora</button>`}</div>
   </div></div>`;
 }
 function podiumHTML(players){
@@ -1005,16 +1087,25 @@ function hostFinal(){
     ${html}
     ${sorted.length>3?`<div class="rank" style="max-width:520px;margin:0 auto 30px">${sorted.slice(3).map((p,i)=>`<div class="r"><span class="n">${i+4}º</span>${av(p,'sm')}${esc(p.name)}<span class="s">${p.score} pts</span></div>`).join('')}</div>`:''}
     <h2 style="margin-bottom:14px">Prêmios da noite</h2>${awardsHTML(S.awards,S.players)}
-    <div style="display:flex;justify-content:center;margin-top:34px"><button class="btn big pink" data-a="again">Jogar de novo 🔁</button></div></div>`;
+    <div style="display:flex;justify-content:center;margin-top:34px"><button class="btn big pink" data-a="rematch">Revanche 🔁 (mesmos modos)</button>&nbsp;&nbsp;<button class="btn big dark" data-a="again">Voltar e mudar modos ⚙️</button></div></div>`;
+}
+function applySetting(k,v){
+  const s=S.settings;
+  if(k==='mode' && MODES[v]) s.modes = s.modes.includes(v) ? s.modes.filter(x=>x!==v) : [...s.modes,v];
+  else if(k==='theme' && THEMES[v]) s.themes = s.themes.includes(v) ? s.themes.filter(x=>x!==v) : [...s.themes,v];
+  else if(k==='rounds' && [10,15,20,30,50].includes(+v)) s.rounds=+v;
+  else if(k==='time' && [20,30,45,60].includes(+v)) s.time=+v;
+  else if(k==='anon') s.anon=!s.anon;
+  else if(k==='imp' && (v==='mix'||DATA.imp[v])) s.impTheme=v;
+  changed();
 }
 function hostAction(a,v){
   const s=S.settings;
   switch(a){
-    case 'mode': s.modes = s.modes.includes(v) ? s.modes.filter(x=>x!==v) : [...s.modes,v]; break;
-    case 'theme': s.themes = s.themes.includes(v) ? s.themes.filter(x=>x!==v) : [...s.themes,v]; break;
-    case 'rounds': s.rounds=+v; break;
-    case 'time': s.time=+v; break;
-    case 'anon': s.anon=!s.anon; break;
+    case 'mode': case 'theme': case 'rounds': case 'time': case 'anon': case 'imp': return applySetting(a,v);
+    case 'vip': S.vip=v; break;
+    case 'go': return impVote();
+    case 'rematch': return startGame();
     case 'kick': S.players=S.players.filter(p=>p.id!==v); if(S.vip===v) S.vip=S.players[0]?.id||null; break;
     case 'start': return startGame();
     case 'reveal': return reveal();
@@ -1064,8 +1155,7 @@ function onState(st){
   if(!wasJoined && !joined() && document.querySelector('[data-join]')) { // não apaga o formulário enquanto digita
     const c=document.getElementById('pcount'); if(c) c.textContent = st.players.length; return;
   }
-  const ae=document.activeElement;
-  if(ae && ae.id==='chuteIn' && st.phase==='question' && st.q?.mode==='chute' && renderedKey===phaseKey) return;
+  if(st.phase==='question' && renderedKey===phaseKey && joined() && sentKey!==qKey() && !st.answered.includes(ME.id) && ['chute','tm','imp'].includes(st.q?.mode)) return;
   plRender();
 }
 let renderedKey='';
@@ -1105,8 +1195,20 @@ function plJoin(){
   const nm=document.getElementById('nm'); nm.addEventListener('input',()=>joinDraft.name=nm.value);
   document.getElementById('ad').addEventListener('change',e=>joinDraft.adult=e.target.checked);
 }
+function plSettings(){
+  const s=ST.settings; if(!s) return '';
+  const chip=(on,k,v,l)=>`<button class="chip ${on?'on':''}" data-a="set" data-k="${k}" data-v="${v}">${l}</button>`;
+  return `<div class="pset"><h3>⚙️ Você escolhe o jogo</h3>
+    <div class="lbl">Modos</div><div class="chips">${Object.entries(MODES).map(([k,m])=>chip(s.modes.includes(k),'mode',k,m.e+' '+m.name)).join('')}</div>
+    <div class="lbl">Temas</div><div class="chips">${Object.entries(THEMES).map(([k,t])=>chip(s.themes.includes(k),'theme',k,t.e+' '+t.label)).join('')}</div>
+    ${s.modes.includes('imp')?`<div class="lbl">Tema do impostor</div><div class="chips">${[['mix','🎲 Aleatório'],...Object.entries(DATA.imp).map(([k,t])=>[k,t.e+' '+t.l])].map(([k,l])=>chip(s.impTheme===k,'imp',k,l)).join('')}</div>`:''}
+    <div class="lbl">Rodadas</div><div class="chips">${[10,15,20,30,50].map(r=>chip(s.rounds===r,'rounds',r,r)).join('')}</div>
+    <div class="lbl">Votos</div><div class="chips">${chip(s.anon,'anon',1,s.anon?'🕶️ Anônimos':'👀 Revelados')}</div></div>`;
+}
 function plLobby(){
   const isVip = ST.vip===ME.id;
+  if(isVip) return `<div class="headline neu pop">Você é o VIP 👑 · ${ST.players.length} na roda</div>${plSettings()}
+    <div class="foot"><button class="btn big full" data-a="start" ${ST.players.length<2?'disabled':''}>${ST.players.length<2?'Esperando mais gente…':'Começar o jogo 🔥'}</button></div>`;
   return `<div class="wait"><div class="big">${myP().emoji}</div><h2>Você tá dentro!</h2>
     <p class="mut">${ST.players.length} na roda. ${isVip?'Você é o <b>VIP 👑</b>: pode começar e avançar as rodadas daqui.':'Esperando o jogo começar…'}</p>
     <div class="answered" style="justify-content:center">${ST.players.map(p=>av(p)).join('')}</div></div>
@@ -1118,6 +1220,28 @@ function plQuestion(){
   const answered = ST.answered.includes(me) || sentKey===key;
   const P=id=>ST.players.find(p=>p.id===id);
   let out = `<div class="ptimer" data-ptimer><i></i></div><div class="qcard rise">${qHead(q,ST.players)}</div>`;
+  if(q.mode==='imp'){
+    const card=(q.cards||{})[me], th=DATA.imp[q.impTheme], st=P(q.starter), isVip=ST.vip===me;
+    const cardHTML = !card ? `<div class="sent"><b>Você entrou no meio da rodada</b><p class="mut">Espera a próxima 😉</p></div>`
+      : card.imp ? `<div class="secret imp pop"><small>Tema: ${th.e} ${th.l}</small><b>VOCÊ É O IMPOSTOR 🤫</b><span>Sua dica: <i>${esc(card.hint)}</i></span><small>Finja que sabe a palavra e tente descobrir qual é.</small></div>`
+      : `<div class="secret pop"><small>Tema: ${th.e} ${th.l} · a palavra é</small><b>${esc(card.w)}</b><small>Não fala a palavra! Fale algo que prove que você sabe.</small></div>`;
+    if(q.stage==='talk') return out+cardHTML+`<p class="mut" style="text-align:center">Começa: <b>${esc(st?.name||'')}</b> ${st?.emoji||''} — cada um fala uma palavra</p>`+(isVip?`<div class="foot"><button class="btn big full pink" data-a="go">Ir pra votação 🗳️</button></div>`:'');
+    if(answered) return out+waitSent();
+    if(card && card.imp) return out+`<div class="headline neu pop">Adivinha a palavra pra ganhar +2</div><div class="opts grid">${q.guessOpts.map((w,i)=>`<button class="pbtn o${i%4}" data-a="ans" data-v="g${i}">${esc(w)}</button>`).join('')}</div>`;
+    return out+`<div class="opts grid">${ST.players.filter(p=>p.id!==me).map(p=>`<button class="pbtn player" style="--c:${p.color}" data-a="ans" data-v="${p.id}">${av(p,'sm')}${esc(p.name)}</button>`).join('')}</div>`;
+  }
+  if(q.mode==='tm'){
+    const isPsy = q.psychic===me, ps=P(q.psychic);
+    if(q.stage==='clue'){
+      if(isPsy) return out+`<div class="headline neu pop">Você dá a dica! 🤫</div>`+scaleHTML(q,[],q.psy?.target)+`<p class="mut">O alvo é <b>${q.psy?.target}</b> (0 = ${esc(q.left)}, 100 = ${esc(q.right)}). Escreva algo (uma coisa, pessoa, situação) que fique nesse ponto da escala.</p>
+        <input class="field" id="tmClue" maxlength="40" placeholder="Ex.: mandar áudio de 5 min" autocomplete="off"><div class="foot"><button class="btn big full" data-a="clue">Enviar dica</button></div>`;
+      return out+scaleHTML(q,[],null)+`<div class="wait"><div class="big">${ps?.emoji||'🌡️'}</div><h2>${esc(ps?.name||'')} tá pensando na dica…</h2></div>`;
+    }
+    if(isPsy) return out+scaleHTML(q,[],q.psy?.target)+`<div class="sent"><b>Dica enviada ✓</b><span class="mut">Agora a galera chuta. Cada chute perto te dá +1.</span></div>`;
+    if(answered) return out+waitSent();
+    return out+scaleHTML(q,[],null)+`<input type="range" id="tmRange" min="0" max="100" value="50" class="range" oninput="document.getElementById('tmVal').textContent=this.value">
+      <p style="text-align:center" class="d"><span id="tmVal" style="font-size:34px">50</span></p><div class="foot"><button class="btn big full" data-a="tmsend">Cravar aqui 🌡️</button></div>`;
+  }
   if(q.mode==='td'){
     const t=P(q.target);
     if(q.stage==='choose'){
@@ -1147,7 +1271,7 @@ function plQuestion(){
   return out;
 }
 function waitSent(){
-  const q=ST.q, voters = q.mode==='td' ? ST.players.filter(p=>p.id!==q.target) : ST.players;
+  const q=ST.q, voters = q.mode==='td' ? ST.players.filter(p=>p.id!==q.target) : q.mode==='tm' ? ST.players.filter(p=>p.id!==q.psychic) : ST.players;
   const n = ST.answered.length;
   return `<div class="sent pop"><b>✓ Resposta enviada</b><span class="mut">${n}/${voters.length} responderam · olha o telão 👀</span>
     <div class="answered">${voters.map(p=>`<span class="av sm ${ST.answered.includes(p.id)?'done':''}" style="--c:${p.color}">${p.emoji}</span>`).join('')}</div></div>`;
@@ -1170,6 +1294,9 @@ function plHeadline(){
     const i=R.right.indexOf(me);
     return i>=0 ? `<div class="headline good pop">Acertou! +${i===0?3:2} ${i===0?'⚡ mais rápido':''}</div>` : `<div class="headline bad pop">Errou 😬</div>`;
   }
+  if(R.mode==='imp'){ if(q.impostor===me) return R.caught?`<div class="headline bad pop">Te pegaram! 🫣${R.guessed?' Mas você acertou a palavra +2':''}</div>`:`<div class="headline good pop">Você enganou todo mundo! +3${R.guessed?' e acertou a palavra +2':''}</div>`;
+    const votedRight=(R.ranking.find(r=>r.id===q.impostor)?.voters||[]).includes(me); return R.caught&&votedRight?`<div class="headline good pop">Você pegou o impostor! +2</div>`:`<div class="headline ${R.caught?'neu':'bad'} pop">${R.caught?'A galera pegou, mas você votou errado':'O impostor te enganou 🤡'}</div>`; }
+  if(R.mode==='tm'){ if(q.psychic===me){ const n=R.guesses.filter(o=>o.d<=10).length; return `<div class="headline ${n?'good':'bad'} pop">${n} chute${n!==1?'s':''} perto da sua dica${n?` +${n}`:''}</div>`; } const g=R.guesses.find(o=>o.id===me); return g&&g.pts?`<div class="headline good pop">Na mesma sintonia! +${g.pts}</div>`:`<div class="headline bad pop">Passou longe 😬</div>`; }
   if(R.mode==='crime'){ const i=R.right.indexOf(me); return i>=0?`<div class="headline good pop">Caso resolvido, detetive! +${i===0?4:3}</div>`:`<div class="headline bad pop">Você acusou o inocente 😬</div>`; }
   if(R.mode==='chute'){ const g=R.guesses.find(o=>o.id===me); return R.win.includes(me)?`<div class="headline good pop">Chute de mestre! 🎯</div>`:`<div class="headline neu pop">${g?`Você chutou ${fmtN(g.g)}`:'Você não chutou 😴'}</div>`; }
   if(R.mode==='td'){ return q.target===me ? (R.ok?`<div class="headline good pop">Cumpriu! +2 🔥</div>`:`<div class="headline bad pop">Arregou 🐔 ${esc(R.prenda)}</div>`) : `<div class="headline neu pop">Veredito 👇</div>`; }
@@ -1186,7 +1313,8 @@ function plFinal(){
   return `<div class="headline ${pos===1?'good':'neu'} pop">${pos===1?'Você ganhou! 👑':`Você ficou em ${pos}º`}</div>
     ${mine.length?`<div class="awards">${mine.map(a=>`<div class="award"><span class="e">${a.e}</span><div><b>${a.t}</b><span>${esc(a.s)}</span></div></div>`).join('')}</div>`:''}
     <div class="rank">${sorted.map((p,i)=>`<div class="r ${p.id===ME.id?'mine':''}"><span class="n">${i+1}º</span>${av(p,'sm')}${esc(p.name)}<span class="s">${p.score}</span></div>`).join('')}</div>
-    <h3>Prêmios da noite</h3>${awardsHTML(ST.awards,ST.players)}`;
+    <h3>Prêmios da noite</h3>${awardsHTML(ST.awards,ST.players)}
+    ${ST.vip===ME.id?`<div class="foot"><button class="btn big full pink" data-a="rematch">Revanche 🔁</button><button class="btn big full dark" data-a="lobby">Mudar modos ⚙️</button></div>`:`<p class="mut" style="text-align:center">O VIP 👑 escolhe se rola revanche</p>`}`;
 }
 function playerAction(a,v){
   switch(a){
@@ -1209,6 +1337,12 @@ function playerAction(a,v){
     case 'ans': sentKey=qKey(); send('answer',{v}); buzz(25); plRender(); break;
     case 'td': sentKey=qKey(); send('td',{v}); buzz(25); break;
     case 'next': send('next'); break;
+    case 'set': { const el=document.querySelector(`[data-a="set"][data-k="${CSS.escape(curK)}"][data-v="${CSS.escape(v)}"]`); if(el) el.classList.toggle('on'); send('set',{k:curK, v}); break; }
+    case 'go': send('go'); break;
+    case 'rematch': send('rematch'); break;
+    case 'lobby': send('lobby'); break;
+    case 'clue': { const t=(document.getElementById('tmClue')?.value||'').trim(); if(!t){ toast('Escreve uma dica'); return; } sentKey=qKey(); send('clue',{v:t}); buzz(25); break; }
+    case 'tmsend': { const v=document.getElementById('tmRange')?.value; sentKey=qKey(); send('answer',{v}); buzz(25); plRender(); break; }
     case 'start': send('start'); break;
   }
 }
@@ -1224,8 +1358,10 @@ function updateTimers(deadline, total){
 }
 
 /* ---------------- boot ---------------- */
+let curK='';
 document.addEventListener('click', e=>{
   const el=e.target.closest('[data-a]'); if(!el || el.disabled) return;
+  curK = el.dataset.k||'';
   (IS_HOST ? hostAction : playerAction)(el.dataset.a, el.dataset.v);
 });
 if(typeof supabase==='undefined'){ $app.innerHTML='<div class="pl"><div class="wait"><div class="big">⚠️</div><h2>Sem conexão</h2><p class="mut">Verifique a internet e recarregue.</p></div></div>'; }

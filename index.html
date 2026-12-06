@@ -177,6 +177,8 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .kb button:active{transform:translateY(2px)}
 .kb button.ok{background:var(--lime);color:#12081d;opacity:.55}.kb button.no{background:var(--pink);opacity:.4}
 .fword{display:flex;gap:8px}.fword .field{font-size:17px;padding:12px}
+.vipbar{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;padding:10px;border-radius:16px;border:1px dashed #ffd60a66;background:#ffd60a0d;margin-top:6px}
+.vipbar span{font-weight:800;color:var(--yel);font-size:13px}.vipbar button{padding:8px 12px;border-radius:10px;background:var(--card2);font-weight:700;font-size:14px}
 /* results (shared) */
 .res{display:flex;flex-direction:column;gap:12px}
 .bar{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center}
@@ -662,7 +664,7 @@ function qHead(q, players){
     case 'io':   return `<div class="qhead"><span class="pre">Você prefere…</span><span class="main">${esc(q.a)} <i>ou</i> ${esc(q.b)}?</span></div>`;
     case 'quiz': return `<div class="qhead"><span class="pre">🧠 Quiz${q.cat?' · '+esc(q.cat):''}</span><span class="main">${esc(q.text)}</span></div>`;
     case 'imp': { const th=DATA.imp[q.impTheme]; const o=q.last&&q.last.outId?P(q.last.outId):null; return `<div class="qhead"><span class="pre">🤫 Impostor · tema ${th.e} ${th.l} · votação ${q.turn||1}</span><span class="main">${q.stage==='talk'?'Cada um fala UMA palavra sobre a palavra secreta':q.stage==='vote'?'Quem é o impostor?':q.stage==='out'?(o?`${esc(o.name)} saiu… e NÃO era o impostor 😬`:'Empate! Ninguém saiu'):'Fim da partida do impostor'}</span></div>`; }
-    case 'forca': { const t=DATA.imp[q.cat]; return `<div class="qhead"><span class="pre">🔤 Forca · dica: ${t.e} ${t.l} · ${[...(q.word||q.mask.join(''))].filter(c=>c!==' ').length} letras</span><span class="main">Descubram a palavra</span></div>`; }
+    case 'forca': { const ch=P(q.chooser); if(q.stage==='pick') return `<div class="qhead"><span class="pre">🔤 Forca</span><span class="main">${esc(ch?.name||'?')} tá escolhendo a palavra… 🤫</span></div>`; const t=q.cat?DATA.imp[q.cat]:null; const d=q.hint?'💡 '+esc(q.hint):t?t.e+' '+t.l:'sem dica'; return `<div class="qhead"><span class="pre">🔤 Forca${ch?' · palavra de '+esc(ch.name):''} · dica: ${d} · ${(q.mask||[]).filter(c=>c!==' '&&c!=='-').length} letras</span><span class="main">Descubram a palavra</span></div>`; }
     case 'tm': { const ps=P(q.psychic); return `<div class="qhead"><span class="pre">🌡️ Termômetro · dica de ${esc(ps?.name||'?')}</span><span class="main">${q.stage==='clue'?`${esc(ps?.name||'?')} está pensando numa dica…`:`“${esc(q.clue)}”`}</span></div>`; }
     case 'crime': return `<div class="qhead"><span class="pre">🕵️ Caso: ${esc(q.title)}</span><span class="main">Quem é o culpado?</span></div>`;
     case 'chute': return `<div class="qhead"><span class="pre">🎯 Chute certo — quem chegar mais perto ganha</span><span class="main">${esc(q.text)}</span></div>`;
@@ -725,7 +727,7 @@ function resultsHTML(st){
   if(R.mode==='forca'){
     const by=P(R.by);
     return `<div class="forcabox">${forcaSVG(q.errors)}<div>${maskHTML(q)}</div></div>
-      <div class="verdict ${R.solved?'ok':'no'} pop" style="margin-top:14px">${R.solved?`${esc(by?.name||'')} matou a palavra! 🎯`:'ENFORCADOS 💀'}<small>${R.solved?'':'Ninguém descobriu a tempo'}</small></div>`;
+      <div class="verdict ${R.solved?'ok':'no'} pop" style="margin-top:14px">${R.solved?`${esc(by?.name||'')} matou a palavra! 🎯`:'ENFORCADOS 💀'}<small>${R.solved?'':`Ninguém descobriu${q.chooser?` — ${esc(P(q.chooser)?.name||'')} (carrasco) ganha +3 😈`:''}`}</small></div>`;
   }
   if(R.mode==='tm'){
     const marks = R.guesses.map(o=>{const p=P(o.id); return {x:o.g, html:p?av(p,'sm'):''}});
@@ -830,6 +832,9 @@ function onPlayerMsg(m){
     case 'impend': if(m.id===S.vip) impEnd(); break;
     case 'letter': if(p) forcaLetter(m.id, m.v); break;
     case 'fword':  if(p) forcaWord(m.id, m.v); break;
+    case 'fpick':  if(p) forcaPick(m.id, m.v, m.h); break;
+    case 'endround': if(m.id===S.vip) endRound(); break;
+    case 'endgame':  if(m.id===S.vip && (S.phase==='question'||S.phase==='reveal')) finish(); break;
     case 'clue':  if(S.phase==='question' && S.q?.mode==='tm' && m.id===S.q.psychic) tmClue(m.v); break;
     case 'rematch': if(m.id===S.vip && S.phase==='final') startGame(); break;
     case 'lobby': if(m.id===S.vip && S.phase==='final') hostAction('again'); break;
@@ -854,7 +859,8 @@ function onPlayerMsg(m){
 }
 function hostTick(){
   if(S.phase==='question' && S.deadlineAt && Date.now()>=S.deadlineAt){
-    if(S.q.mode==='td' && S.q.stage==='choose') tdChoose(rnd(['verdade','desafio']));
+    if(S.q.mode==='forca' && S.q.stage==='pick') forcaPick(null,'','');
+    else if(S.q.mode==='td' && S.q.stage==='choose') tdChoose(rnd(['verdade','desafio']));
     else if(S.q.mode==='imp') impGo();
     else if(S.q.mode==='tm' && S.q.stage==='clue') tmClue('');
     else reveal();
@@ -902,7 +908,12 @@ function pickQuestion(){
     const cards={}; S.players.forEach(p=>cards[p.id] = p.id===impostor ? {imp:1, hint:it[1]} : {w:it[0]});
     return {mode, theme:null, impTheme:c.theme, word:it[0], hint:it[1], impostor, starter, stage:'talk', cards, guessOpts:shuffle([it[0],...others]), alive:S.players.map(p=>p.id), out:[], turn:1, last:null};
   }
-  if(mode==='forca'){ const q={mode, theme:null, cat:c.theme, word:it[0], used:[], errors:0, out:[], stage:'play'}; q.mask=forcaMask(q.word,[]); return q; }
+  if(mode==='forca'){
+    const q={mode, theme:null, cat:c.theme, word:it[0], used:[], errors:0, out:[], stage:'play', hint:null, chooser:null};
+    if(S.players.length>=2){ S.fTurns ||= {}; const min=Math.min(...S.players.map(p=>S.fTurns[p.id]||0)); q.chooser=rnd(S.players.filter(p=>(S.fTurns[p.id]||0)===min)).id; S.fTurns[q.chooser]=(S.fTurns[q.chooser]||0)+1; q.stage='pick'; q.word=''; q.mask=[]; q.cat=null; }
+    else q.mask=forcaMask(q.word,[]);
+    return q;
+  }
   if(mode==='tm'){
     const min = Math.min(...S.players.map(p=>S.tmTurns[p.id]||0));
     const psy = rnd(S.players.filter(p=>(S.tmTurns[p.id]||0)===min)).id; S.tmTurns[psy]=(S.tmTurns[psy]||0)+1;
@@ -928,8 +939,15 @@ const normL = c => c.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase
 const isL = c => /[A-Z]/.test(normL(c));
 function forcaMask(word, used){ const ok=new Set(used.filter(u=>u.ok).map(u=>u.l)); return [...word].map(c=> !isL(c) ? c : ok.has(normL(c)) ? c.toUpperCase() : '_'); }
 function forcaFinish(solved, by, pts){ const q=S.q; if(by && pts) addScore(by,pts); if(by && solved) stat(by).forca=(stat(by).forca||0)+1; q.final={solved, by}; q.mask=[...q.word.toUpperCase()]; q.stage='end'; reveal(); }
+function forcaPick(id, word, hint){
+  const q=S.q; if(S.phase!=='question'||q.mode!=='forca'||q.stage!=='pick'||(id && id!==q.chooser)) return;
+  let w = String(word||'').replace(/[^\p{L} -]/gu,'').replace(/\s+/g,' ').trim().slice(0,24);
+  if([...w].filter(isL).length<3){ const it=rnd(Object.values(DATA.imp).filter((t,i)=>Object.keys(DATA.imp)[i]!=='picante').flatMap(t=>t.w)); w=it[0]; hint='🎲 palavra sorteada (o carrasco não escolheu)'; }
+  q.word=w; q.hint=String(hint||'').trim().slice(0,40)||null; q.used=[]; q.errors=0; q.out=[]; q.mask=forcaMask(w,[]); q.stage='play'; setDeadline(150); changed();
+}
 function forcaLetter(id, L){
   const q=S.q; if(S.phase!=='question'||q.mode!=='forca'||q.stage==='end') return;
+  if(q.stage!=='play' || id===q.chooser) return;
   L=normL(String(L||'')).slice(0,1); if(!/^[A-Z]$/.test(L) || q.used.some(u=>u.l===L) || q.out.includes(id)) return;
   S._cd ||= {}; if((S._cd[id]||0) > Date.now()) return;
   const n=[...q.word].filter(c=>isL(c)&&normL(c)===L).length;
@@ -937,15 +955,15 @@ function forcaLetter(id, L){
   if(n>0){ addScore(id,1); } else { q.errors++; S._cd[id]=Date.now()+3000; }
   q.mask = forcaMask(q.word, q.used);
   if(!q.mask.includes('_')) return forcaFinish(true, id, 2);
-  if(q.errors>=6) return forcaFinish(false, null, 0);
+  if(q.errors>=6){ if(q.chooser) addScore(q.chooser,3); return forcaFinish(false, null, 0); }
   changed();
 }
 function forcaWord(id, text){
-  const q=S.q; if(S.phase!=='question'||q.mode!=='forca'||q.stage==='end'||q.out.includes(id)) return;
+  const q=S.q; if(S.phase!=='question'||q.mode!=='forca'||q.stage!=='play'||q.out.includes(id)||id===q.chooser) return;
   const clean = t => [...t].filter(isL).map(normL).join('');
   if(clean(String(text||''))===clean(q.word)) return forcaFinish(true, id, 3);
   q.out.push(id); q.errors++; q.wrongWords=(q.wrongWords||[]).concat([{by:id, w:String(text).slice(0,30)}]);
-  if(q.errors>=6) return forcaFinish(false, null, 0);
+  if(q.errors>=6){ if(q.chooser) addScore(q.chooser,3); return forcaFinish(false, null, 0); }
   changed();
 }
 function forcaSVG(e){
@@ -975,13 +993,14 @@ function impNext(){
   q.turn++; q.stage='talk'; q.starter=rnd(q.alive.filter(id=>id!==q.impostor)); S.answers={};
   setDeadline(Math.max(60,S.settings.time*2)); changed();
 }
+function endRound(){ if(S.phase!=='question') return; const q=S.q; if(q.mode==='imp') return impEnd(); if(q.mode==='forca' && q.stage==='pick') forcaPick(null,'',''); if(q.mode==='td' && q.stage==='choose') return tdChoose(rnd(['verdade','desafio'])); if(q.mode==='tm' && q.stage==='clue') return tmClue(''); reveal(); }
 function impEnd(){ if(S.phase==='question' && S.q.mode==='imp') impFinish('ended'); }
 function impGo(){ const st=S.q?.stage; if(st==='talk') impVote(); else if(st==='vote') impResolve(); else if(st==='out') impNext(); }
 function tmClue(text){ if(S.phase!=='question'||S.q.mode!=='tm'||S.q.stage!=='clue') return; S.q.clue=String(text||'').trim().slice(0,40)||'(sem dica 🤐)'; S.q.stage='guess'; S.answers={}; setDeadline(Math.max(30,S.settings.time)); changed(); }
 function startGame(){
   if(S.players.length<2){ toast('Precisa de pelo menos 2 pessoas na roda'); return; }
   if(!S.settings.modes.some(m=>pool(m).length)){ toast('Nenhum modo combina com os temas escolhidos'); return; }
-  S.players.forEach(p=>p.score=0); S.stats={}; S.round=0; S.tdTurns={}; S.tmTurns={}; S.awards=null; S.used={};
+  S.players.forEach(p=>p.score=0); S.stats={}; S.round=0; S.tdTurns={}; S.tmTurns={}; S.fTurns={}; S.awards=null; S.used={};
   nextRound();
 }
 function nextRound(){
@@ -989,7 +1008,7 @@ function nextRound(){
   const q = pickQuestion();
   if(!q) return finish();
   S.round++; S.q=q; S.answers={}; S.results=null; S.phase='question';
-  setDeadline(q.mode==='td' ? 25 : q.mode==='quiz' ? Math.min(S.settings.time,20) : q.mode==='imp' ? Math.max(90,S.settings.time*3) : q.mode==='tm' ? 60 : q.mode==='forca' ? 150 : q.mode==='chute' ? Math.max(30,S.settings.time) : S.settings.time);
+  setDeadline(q.mode==='td' ? 25 : q.mode==='quiz' ? Math.min(S.settings.time,20) : q.mode==='imp' ? Math.max(90,S.settings.time*3) : q.mode==='tm' ? 60 : q.mode==='forca' ? (q.stage==='pick'?45:150) : q.mode==='chute' ? Math.max(30,S.settings.time) : S.settings.time);
   changed();
 }
 function reveal(){
@@ -1021,7 +1040,8 @@ function reveal(){
     if(F.result==='wrongGuess') q.alive.filter(id=>id!==q.impostor).forEach(id=>addScore(id,1));
     R={...R, ...F, ranking};
   } else if(q.mode==='forca'){
-    if(!q.final){ q.final={solved:false, by:null, timeout:true}; q.mask=[...q.word.toUpperCase()]; }
+    if(q.stage==='pick') forcaPick(null,'','');
+    if(!q.final){ q.final={solved:false, by:null, timeout:true}; q.mask=[...q.word.toUpperCase()]; if(q.chooser) addScore(q.chooser,3); }
     R={...R, ...q.final};
   } else if(q.mode==='tm'){
     const guesses = entries.map(([id,x])=>({id, g:Math.max(0,Math.min(100,Number(x.v)))})).filter(o=>isFinite(o.g)).map(o=>({...o, d:Math.abs(o.g-q.target)})).sort((a,b)=>a.d-b.d);
@@ -1140,7 +1160,8 @@ function hostGame(){
     ? `<div class="tdbig">${av(st,'lg')}<div class="d" style="font-size:28px">Começa por <b>${esc(st?.name||'?')}</b> e segue a roda.<br><span class="mut">Todo mundo viu a palavra no celular — menos o impostor, que só tem uma dica. Falem uma palavra cada.</span></div></div>`
     : q.stage==='vote' ? `<div class="mut d" style="font-size:24px">🗳️ Votem no celular. O impostor pode arriscar chutar a palavra.</div>`
     : `<div class="mut d" style="font-size:24px">Restam ${q.alive.length} na roda. O impostor continua entre vocês… 👀</div>`) + outs; }
-  if(q.mode==='forca') body = `<div class="forcabox">${forcaSVG(q.errors)}<div>${maskHTML(q)}
+  if(q.mode==='forca' && q.stage==='pick') body = `<div class="tdbig">${av(P(q.chooser),'lg')}<div class="d" style="font-size:28px">é o carrasco: escolhe a palavra no celular.<br><span class="mut">Se ninguém descobrir, ganha +3.</span></div></div>`;
+  else if(q.mode==='forca') body = `<div class="forcabox">${forcaSVG(q.errors)}<div>${maskHTML(q)}
     <div class="usedl">${q.used.map(u=>`<span class="${u.ok?'ok':'no'}">${u.l}</span>`).join('')}</div>
     <p class="mut d" style="font-size:20px;margin-top:10px">❌ ${q.errors}/6 erros · chutem letras no celular (errou, espera 3s)</p>
     ${(q.wrongWords||[]).map(w=>`<span class="ptag">${av(P(w.by),'sm')}chutou “${esc(w.w)}” ❌</span>`).join(' ')}</div></div>`;
@@ -1217,7 +1238,7 @@ function hostAction(a,v){
    ========================================================= */
 let ME = store.get('sf_me') || {id:uid(), name:'', emoji:rnd(EMOJIS)};
 store.set('sf_me', ME);
-let forcaDraft='', chuteDraft='', ST=null, lastSig='', sentKey=null, localDeadline=0, localTotal=0, prevPhaseKey='', joinDraft={name:ME.name, emoji:ME.emoji, adult:false};
+let myForcaWord='', forcaDraft='', chuteDraft='', ST=null, lastSig='', sentKey=null, localDeadline=0, localTotal=0, prevPhaseKey='', joinDraft={name:ME.name, emoji:ME.emoji, adult:false};
 
 function send(t, extra={}){ if(chReady) ch.send({type:'broadcast', event:'p', payload:{t, id:ME.id, ...extra}}); }
 function playerInit(){
@@ -1247,7 +1268,7 @@ function onState(st){
   if(!wasJoined && !joined() && document.querySelector('[data-join]')) { // não apaga o formulário enquanto digita
     const c=document.getElementById('pcount'); if(c) c.textContent = st.players.length; return;
   }
-  if(st.phase==='question' && renderedKey===phaseKey && document.activeElement && document.activeElement.id==='forcaIn') return;
+  if(st.phase==='question' && renderedKey===phaseKey && document.activeElement && ['forcaIn','fpickW','fpickH'].includes(document.activeElement.id)) return;
   if(st.phase==='question' && renderedKey===phaseKey && joined() && sentKey!==qKey() && !st.answered.includes(ME.id) && ['chute','tm','imp'].includes(st.q?.mode)) return;
   plRender();
 }
@@ -1269,8 +1290,8 @@ function plRender(){
   const st=ST;
   let html = `<div class="pl">${pbar()}`;
   if(st.phase==='lobby') html += plLobby();
-  else if(st.phase==='question') html += plQuestion();
-  else if(st.phase==='reveal') html += plReveal();
+  else if(st.phase==='question') html += plQuestion() + vipBar(true);
+  else if(st.phase==='reveal') html += plReveal() + vipBar(false);
   else if(st.phase==='final') html += plFinal();
   $app.innerHTML = html + '</div>';
   renderedKey = st.phase+':'+st.round+':'+(st.q?.stage||'')+(st.q?.turn||'');
@@ -1298,6 +1319,7 @@ function plSettings(){
     <div class="lbl">Rodadas</div><div class="chips">${[10,15,20,30,50].map(r=>chip(s.rounds===r,'rounds',r,r)).join('')}</div>
     <div class="lbl">Votos</div><div class="chips">${chip(s.anon,'anon',1,s.anon?'🕶️ Anônimos':'👀 Revelados')}</div></div>`;
 }
+function vipBar(inQ){ if(ST.vip!==ME.id) return ''; return `<div class="vipbar"><span>👑 VIP</span>${inQ?`<button data-a="endround">⏭ Encerrar rodada</button>`:''}<button data-a="endgame">⏹ Encerrar jogo</button></div>`; }
 function plLobby(){
   const isVip = ST.vip===ME.id;
   if(isVip) return `<div class="headline neu pop">Você é o VIP 👑 · ${ST.players.length} na roda</div>${plSettings()}
@@ -1330,7 +1352,16 @@ function plQuestion(){
     return html+ctl;
   }
   if(q.mode==='forca'){
-    const used=new Map(q.used.map(u=>[u.l,u.ok])), outMe=q.out.includes(me);
+    const used=new Map(q.used.map(u=>[u.l,u.ok])), outMe=q.out.includes(me), ch=P(q.chooser);
+    if(q.stage==='pick'){
+      if(q.chooser===me) return out+`<div class="headline neu pop">Você é o carrasco 😈</div><p class="mut" style="text-align:center">Escolhe uma palavra difícil. Se ninguém descobrir, você ganha +3.</p>
+        <input class="field" id="fpickW" maxlength="24" placeholder="Palavra secreta" autocomplete="off" autocapitalize="characters">
+        <input class="field" id="fpickH" maxlength="40" placeholder="Dica (opcional)" autocomplete="off" style="font-size:17px">
+        <div class="foot"><button class="btn big full" data-a="fpick">Começar a forca 🔤</button></div>`;
+      return out+`<div class="wait"><div class="big">${ch?.emoji||'🔤'}</div><h2>${esc(ch?.name||'')} tá escolhendo a palavra…</h2></div>`;
+    }
+    if(q.chooser===me) return out+`<div class="forcabox sm">${forcaSVG(q.errors)}<div class="mut d">❌ ${q.errors}/6</div></div>${maskHTML(q)}
+      <div class="sent"><b>Sua palavra: ${esc(myForcaWord||'')}</b><span class="mut">Torce pra enforcarem 😈 (+3 se ninguém acertar)</span></div>`;
     return out+`<div class="forcabox sm">${forcaSVG(q.errors)}<div class="mut d">❌ ${q.errors}/6</div></div>${maskHTML(q)}`
       + (outMe ? `<div class="headline bad">Você chutou a palavra errada e tá fora dessa 💀</div>`
       : `<div class="kb">${'QWERTYUIOPASDFGHJKLZXCVBNM'.split('').map(L=>`<button class="${used.has(L)?(used.get(L)?'ok':'no'):''}" data-a="letter" data-v="${L}" ${used.has(L)?'disabled':''}>${L}</button>`).join('')}</div>
@@ -1451,6 +1482,11 @@ function playerAction(a,v){
     case 'set': { const el=document.querySelector(`[data-a="set"][data-k="${CSS.escape(curK)}"][data-v="${CSS.escape(v)}"]`); if(el) el.classList.toggle('on'); send('set',{k:curK, v}); break; }
     case 'go': send('go'); break;
     case 'letter': send('letter',{v}); buzz(15); break;
+    case 'fpick': { const w=(document.getElementById('fpickW')?.value||'').trim(), h=(document.getElementById('fpickH')?.value||'').trim();
+      if([...w].filter(c=>/\p{L}/u.test(c)).length<3){ toast('Palavra com pelo menos 3 letras'); return; }
+      myForcaWord=w.toUpperCase(); sentKey=qKey(); send('fpick',{v:w, h}); buzz(25); document.activeElement?.blur(); break; }
+    case 'endround': send('endround'); toast('Encerrando a rodada…'); break;
+    case 'endgame': if(confirm('Encerrar o jogo e ver o resultado final?')) send('endgame'); break;
     case 'fword': { const t=(document.getElementById('forcaIn')?.value||'').trim(); if(!t){ toast('Digita a palavra'); return; } forcaDraft=''; send('fword',{v:t}); buzz(25); document.activeElement?.blur(); break; }
     case 'rematch': send('rematch'); break;
     case 'lobby': send('lobby'); break;

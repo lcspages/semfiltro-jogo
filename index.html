@@ -323,7 +323,7 @@ button.lcard:disabled{opacity:1;cursor:default}
    SEM FILTRO — jogo de festa multiplayer (PC = telão, celular = controle)
    Tempo real via Supabase Realtime (broadcast). O PC é o "dono" da sala.
    ============================================================ */
-const VERSION = '2026-12-07f';
+const VERSION = '2026-12-07g';
 const SB_URL = 'https://fpebjetuejfdxshzbrmo.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZwZWJqZXR1ZWpmZHhzaHpicm1vIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM5NzU5OTEsImV4cCI6MjEwOTU1MTk5MX0.ZWEyuWkLYd9UuIKeayecdnCvnjdK7N-eBY9QcjzM35c';
 
@@ -1168,11 +1168,9 @@ function resultsHTML(st){
           <span class="vs2">${anon?'':r.voters.map(v=>av(P(v),'sm')).join('')}</span></div></div></div>`}).join('')}</div>`;
   }
   if(R.mode==='nunca'){
-    const tg = ids => ids.map(id=>{const p=P(id); return p?`<span class="ptag">${av(p,'sm')}${esc(p.name)}</span>`:''}).join('');
-    return `<div class="split"><div class="col win rise"><h4><span>🔥 Já fizeram</span><span class="mut">${R.yes.length}</span></h4><div class="ppl">${tg(R.yes)||'<span class="mut">ninguém</span>'}</div></div>
-      <div class="col rise" style="animation-delay:.1s"><h4><span>😇 Nunca</span><span class="mut">${R.no.length}</span></h4><div class="ppl">${tg(R.no)||'<span class="mut">ninguém</span>'}</div></div></div>
-      ${Object.keys(R.guesses).length?`<div class="rank" style="margin-top:14px">${Object.entries(R.guesses).map(([id,g])=>{const p=P(id); return p?`<div class="r ${g.pts?'mine':''}">${av(p,'sm')}${esc(p.name)} <span class="mut" style="font-weight:500">chutou ${g.picks.length?g.picks.map(x=>esc(P(x)?.name||'?')).join(', '):'ninguém'}</span><span class="s">${g.pts?'+'+g.pts:'0'}</span></div>`:''}).join('')}</div>`:''}
-      ${R.hidden.length?`<p class="mut" style="margin-top:10px">🤫 Ninguém descobriu: ${R.hidden.map(id=>esc(P(id)?.name||'')).join(', ')} (+2)</p>`:''}`;
+    const pts=Object.entries(R.guesses).map(([id,g])=>({id,pts:g.pts+(R.hidden.includes(id)?2:0)})); R.hidden.forEach(id=>{ if(!R.guesses[id]) pts.push({id,pts:2}); }); pts.sort((a,b)=>b.pts-a.pts);
+    return `<div class="verdict ok pop">🔥 ${R.yes.length} pessoa${R.yes.length!==1?'s':''} já ${R.yes.length!==1?'fizeram':'fez'}<small>🤫 Quem fez continua em segredo — cada um vê no celular se acertou</small></div>
+      ${pts.length?`<div class="rank" style="margin-top:14px">${pts.map(o=>{const p=P(o.id); return p?`<div class="r ${o.pts?'mine':''}">${av(p,'sm')}${esc(p.name)}<span class="s">${o.pts?'+'+o.pts:'0'}</span></div>`:''}).join('')}</div>`:''}`;
   }
   if(R.mode==='io' || R.mode==='pol'){
     const L = R.mode==='nunca' ? ['🔥 Já fiz','😇 Nunca'] : R.mode==='pol' ? ['👍 Concordo','👎 Discordo'] : [q.a,q.b];
@@ -1545,7 +1543,6 @@ function reveal(){
   } else if(q.mode==='nunca'){
     const ans = q._ans || (q.stage==='answer' ? S.answers : {}), gs = q._ans ? S.answers : {};
     const yes=Object.entries(ans).filter(([,a])=>a.v==='a').map(([id])=>id), no=Object.entries(ans).filter(([,a])=>a.v!=='a').map(([id])=>id);
-    yes.forEach(id=>stat(id).nunca++);
     const guesses={}; const hit={};
     Object.entries(gs).forEach(([id,g])=>{ const picks=g.v||[]; const ok=picks.filter(x=>yes.includes(x)), bad=picks.filter(x=>!yes.includes(x)); const pts=Math.max(0, ok.length-bad.length); addScore(id,pts); guesses[id]={picks, ok, pts}; ok.forEach(x=>hit[x]=1); });
     const hidden = Object.keys(gs).length ? yes.filter(x=>!hit[x]) : []; hidden.forEach(id=>addScore(id,2));
@@ -1986,7 +1983,7 @@ function plHeadline(){
     if(R.top.includes(me)) return `<div class="headline bad pop">😳 A galera escolheu VOCÊ!</div>`;
     return `<div class="headline neu pop">${R.ranking.length?'Veredito da galera 👇':'Ninguém votou 😴'}</div>`;
   }
-  if(R.mode==='nunca'){ const g=R.guesses[me]; if(R.hidden.includes(me)) return `<div class="headline good pop">Ninguém descobriu que você já fez 🤫 +2</div>`; if(g) return `<div class="headline ${g.pts?'good':'bad'} pop">${g.pts?`Você acertou ${g.ok.length} +${g.pts} 🎯`:'Errou os palpites 😬'}</div>`; return `<div class="headline neu pop">${R.yes.length?R.yes.length+' já fizeram 🔥':'Ninguém já fez 😇'}</div>`; }
+  if(R.mode==='nunca'){ const g=R.guesses[me]; if(R.hidden.includes(me) && !g) return `<div class="headline good pop">Ninguém descobriu 🤫 +2</div>`; if(g) return `<div class="headline ${g.pts?'good':'bad'} pop">${g.pts?`Você acertou ${g.ok.length} +${g.pts} 🎯`:'Errou os palpites 😬'}</div>`; return `<div class="headline neu pop">${R.yes.length?R.yes.length+' já fizeram 🔥':'Ninguém já fez 😇'}</div>`; }
   if(R.mode==='nunca_old'){ const n=R.a.length; return `<div class="headline ${R.a.includes(me)?'bad':'neu'} pop">${n===0?'Ninguém já fez 😇':n===1?'Só 1 pessoa já fez 👀':`${n} pessoas já fizeram 🔥`}</div>`; }
   if(R.mode==='io'||R.mode==='pol'){
     const mine = R.a.includes(me)?'a':R.b.includes(me)?'b':null;
@@ -2011,8 +2008,16 @@ function plHeadline(){
   if(R.mode==='td'){ return q.target===me ? (R.ok?`<div class="headline good pop">Cumpriu! +2 🔥</div>`:`<div class="headline bad pop">Arregou 🐔 ${esc(R.prenda)}</div>`) : `<div class="headline neu pop">Veredito 👇</div>`; }
   return '';
 }
+function nuncaPrivate(){
+  const R=ST.results, me=ME.id, P=id=>ST.players.find(p=>p.id===id), g=R.guesses[me];
+  let h='';
+  if(g) h+=`<div class="rank">${g.picks.length?g.picks.map(x=>{const p=P(x), ok=g.ok.includes(x); return p?`<div class="r ${ok?'mine':''}">${av(p,'sm')}${esc(p.name)}<span class="s">${ok?'✅ já fez':'❌ errou'}</span></div>`:''}).join(''):'<p class="mut">Você não marcou ninguém.</p>'}</div>`;
+  if(R.hidden.includes(me)) h+=`<p class="mut" style="text-align:center">Você marcou que já fez e ninguém descobriu 🤫 +2</p>`;
+  return `<div class="qcard">${qHead(ST.q,ST.players)}</div><div class="headline neu">🔥 ${R.yes.length} já ${R.yes.length!==1?'fizeram':'fez'}</div>${h}<p class="mut" style="text-align:center;font-size:13px">🔒 Só você vê o resultado dos seus palpites</p>`;
+}
 function plReveal(){
   const isVip = ST.vip===ME.id, last=ST.round>=ST.total;
+  if(ST.results && ST.results.mode==='nunca') return `${plHeadline()}${nuncaPrivate()}<div class="foot">${isVip?`<button class="btn big full ${last?'yel':''}" data-a="next">${last?'Ver resultado final 🏆':'Próxima ▶'}</button>`:`<p class="mut" style="text-align:center">Rodada ${ST.round}/${ST.total} · esperando a próxima…</p>`}</div>`;
   return `${plHeadline()}<div class="qcard">${qHead(ST.q,ST.players)}</div><div>${resultsHTML(ST)}</div>
     <div class="foot">${isVip?`<button class="btn big full ${last?'yel':''}" data-a="next">${last?'Ver resultado final 🏆':'Próxima ▶'}</button>`:`<p class="mut" style="text-align:center">Rodada ${ST.round}/${ST.total} · esperando a próxima…</p>`}</div>`;
 }

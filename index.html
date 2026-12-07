@@ -195,7 +195,7 @@ body.liar3d #app{position:relative;z-index:1}
 .lseat b{display:block;font:800 16px 'Bricolage Grotesque'}.lseat span{font-size:13px;color:var(--mut)}.lseat .chamb{margin-left:auto}
 .lseat.turn{border-color:var(--lime);box-shadow:0 0 24px #c6ff3d55}.lseat.dead{opacity:.45;filter:grayscale(1)}
 .chamb{display:inline-flex;gap:3px}.chamb i{width:9px;height:9px;border-radius:50%;background:#f3d27a;box-shadow:inset 0 -2px 0 #0005}.chamb i.used{background:#ffffff22}
-.lh-center{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);pointer-events:none}
+.lh-center{position:absolute;left:50%;top:54%;transform:translate(-50%,-50%);pointer-events:none}
 .lbanner{min-width:420px;max-width:680px;padding:24px 30px;border-radius:26px;background:rgba(12,7,4,.85);backdrop-filter:blur(10px);border:1px solid #f3d27a55;text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center}
 .lbanner.bang{background:rgba(140,10,20,.88);border-color:#ff5d5d}
 .lb-t{font:800 26px 'Bricolage Grotesque'}.lb-big{font:800 58px/1 'Bricolage Grotesque'}
@@ -1804,7 +1804,7 @@ const Bar3D = {
     const T=THREE, ids=q.seats, n=ids.length, R=4.15;
     const key=ids.join(',')+'|'+S.players.map(p=>p.id+p.emoji+p.name).join(',');
     if(key!==this.key){ this.key=key; this.charsGroup.clear(); this.chars={};
-      ids.forEach((id,i)=>{ const p=S.players.find(x=>x.id===id); if(!p) return; const c=this.makeChar(p); const a=Math.PI + i*2*Math.PI/n + (n%2?0:Math.PI/n);
+      ids.forEach((id,i)=>{ const p=S.players.find(x=>x.id===id); if(!p) return; const c=this.makeChar(p); const step=Math.min(2*Math.PI/n, (1.45*Math.PI)/Math.max(1,n-1)); const a=Math.PI + (i-(n-1)/2)*step; c.scale.setScalar(0.88);
         c.position.set(Math.sin(a)*R, 0, Math.cos(a)*R); c.lookAt(0,0,0); c.userData.angle=a; this.charsGroup.add(c); this.chars[id]=c; }); }
     // estados
     ids.forEach(id=>{ const c=this.chars[id]; if(!c) return; const u=c.userData, dead=!q.alive.includes(id);
@@ -1820,7 +1820,7 @@ const Bar3D = {
   },
   frame(){
     const t=this.clock.getElapsedTime();
-    this.cam.position.set(Math.sin(t*0.07)*1.4, 7.6, 8.6+Math.cos(t*0.05)*0.4); this.cam.lookAt(0,0.4,0);
+    this.cam.position.set(Math.sin(t*0.07)*1.2, 9.4, 9.2+Math.cos(t*0.05)*0.4); this.cam.lookAt(0,0.2,0.4);
     this.tc.rotation.y += 0.012; this.tc.position.y = 2.1 + Math.sin(t*1.4)*0.08;
     this.bulb.material.color.setHSL(0.11, 1, 0.8 + Math.sin(t*23)*0.015);
     Object.entries(this.chars).forEach(([id,c],i)=>{ const u=c.userData, on=id===this.turn;
@@ -1829,7 +1829,7 @@ const Bar3D = {
       u.head.position.y = 1.5 + (on && !u.dead ? Math.sin(t*5)*0.05 : 0);
       u.armL.rotation.x = 1.25 + Math.sin(t*1.7+i)*0.06; u.armR.rotation.x = 1.25 + Math.cos(t*1.5+i)*0.06; });
     const tc=this.turn && this.chars[this.turn];
-    if(tc){ this.ring.visible=true; this.ring.position.set(tc.position.x*0.62, 0.14, tc.position.z*0.62); this.ring.scale.setScalar(1+Math.sin(t*4)*0.06); } else this.ring.visible=false;
+    if(tc){ this.ring.visible=true; this.ring.position.set(tc.position.x*0.6, 0.14, tc.position.z*0.6); this.ring.scale.setScalar(1+Math.sin(t*4)*0.06); } else this.ring.visible=false;
     const gc=this.gunFor && this.chars[this.gunFor];
     if(gc){ this.gun.visible=true; const hp=gc.localToWorld(new THREE.Vector3(0.75,1.5,0.2)); this.gun.position.copy(hp); this.gun.lookAt(gc.localToWorld(new THREE.Vector3(0,1.5,0))); this.gun.rotateY(Math.PI/2); this.gun.rotation.z += Math.sin(t*9)*0.02; } else this.gun.visible=false;
     const dt = this.shotT!=null ? t-this.shotT : 99;

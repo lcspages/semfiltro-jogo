@@ -323,6 +323,7 @@ button.lcard:disabled{opacity:1;cursor:default}
    SEM FILTRO — jogo de festa multiplayer (PC = telão, celular = controle)
    Tempo real via Supabase Realtime (broadcast). O PC é o "dono" da sala.
    ============================================================ */
+const VERSION = '2026-12-07c';
 const SB_URL = 'https://fpebjetuejfdxshzbrmo.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZwZWJqZXR1ZWpmZHhzaHpicm1vIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM5NzU5OTEsImV4cCI6MjEwOTU1MTk5MX0.ZWEyuWkLYd9UuIKeayecdnCvnjdK7N-eBY9QcjzM35c';
 
@@ -1263,6 +1264,8 @@ function hostInit(){
   if(!S.v3){ S.v3=1; ['crime','chute'].forEach(m=>{ if(!S.settings.modes.includes(m)) S.settings.modes.push(m); }); }
   S.settings.modes = S.settings.modes.filter(m=>MODES[m]);
   S.tmTurns ||= {};
+  setInterval(async()=>{ try{ const t=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.text()); const m=t.match(/const VERSION = '([^']+)'/);
+    if(m && m[1]!==VERSION){ if(S.phase!=='question'){ save(); location.reload(); } else window.__newVersion=true; } }catch(e){} }, 45000);
   connect(S.code, onPlayerMsg, pushState);
   setInterval(hostTick, 250);
   setInterval(pushState, 2500);
@@ -1488,6 +1491,7 @@ function startGame(){
   nextRound();
 }
 function nextRound(){
+  if(window.__newVersion && !DEMO){ save(); S.phase='reveal'; save(); location.reload(); return; }
   if(S.round >= S.settings.rounds) return finish();
   const q = pickQuestion();
   if(!q) return finish();

@@ -1277,7 +1277,7 @@ function save(){ if(DEMO) return; store.set('sf_host', {S, ts:Date.now()}); }
 function pub(){
   let q = S.q ? {...S.q} : null;
   if(q && S.phase==='question'){ delete q.correct; delete q.why; delete q.ans; delete q.note; delete q.word; delete q.impostor; delete q.final;
-    if(q.mode==='liar'){ delete q._b; q.last = q.last ? {by:q.last.by, count:q.last.count} : null; } delete q.target; }
+    if(q.mode==='liar'){ delete q._b; q.last = q.last ? {by:q.last.by, count:q.last.count} : null; } if(q.mode==='tm') delete q.target; }
   return {code:S.code, phase:S.phase, players:S.players, round:S.round, total:S.settings.rounds, anon:S.settings.anon,
     adult:true, q, answered:Object.keys(S.answers),
     timeLeft: S.deadlineAt ? Math.max(0,S.deadlineAt-Date.now()) : 0, timeTotal:S.timeTotal,

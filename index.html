@@ -323,7 +323,7 @@ button.lcard:disabled{opacity:1;cursor:default}
    SEM FILTRO — jogo de festa multiplayer (PC = telão, celular = controle)
    Tempo real via Supabase Realtime (broadcast). O PC é o "dono" da sala.
    ============================================================ */
-const VERSION = '2026-12-07e';
+const VERSION = '2026-12-07f';
 const SB_URL = 'https://fpebjetuejfdxshzbrmo.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZwZWJqZXR1ZWpmZHhzaHpicm1vIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM5NzU5OTEsImV4cCI6MjEwOTU1MTk5MX0.ZWEyuWkLYd9UuIKeayecdnCvnjdK7N-eBY9QcjzM35c';
 
@@ -1791,7 +1791,7 @@ function playerInit(){
 }
 function joined(){ return ST && ST.players.some(p=>p.id===ME.id); }
 function onState(st){
-  if(st.ver && st.ver!==VERSION){ if(!window.__rl){ window.__rl=1; location.replace(location.pathname+'?sala='+ROOM+'&v='+encodeURIComponent(st.ver)); } return; }
+  if(st.ver && st.ver>VERSION){ if(!window.__rl){ window.__rl=1; location.replace(location.pathname+'?sala='+ROOM+'&v='+encodeURIComponent(st.ver)); } return; }
   const wasJoined = joined();
   ST = st; localDeadline = st.timeLeft ? Date.now()+st.timeLeft : 0; localTotal = st.timeTotal;
   const phaseKey = st.phase+':'+st.round+':'+(st.q?.stage||'')+(st.q?.turn||'');

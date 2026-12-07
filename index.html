@@ -323,7 +323,7 @@ button.lcard:disabled{opacity:1;cursor:default}
    SEM FILTRO — jogo de festa multiplayer (PC = telão, celular = controle)
    Tempo real via Supabase Realtime (broadcast). O PC é o "dono" da sala.
    ============================================================ */
-const VERSION = '2026-12-07d';
+const VERSION = '2026-12-07e';
 const SB_URL = 'https://fpebjetuejfdxshzbrmo.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZwZWJqZXR1ZWpmZHhzaHpicm1vIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM5NzU5OTEsImV4cCI6MjEwOTU1MTk5MX0.ZWEyuWkLYd9UuIKeayecdnCvnjdK7N-eBY9QcjzM35c';
 
@@ -1272,7 +1272,7 @@ function hostInit(){
   S.settings.modes = S.settings.modes.filter(m=>MODES[m]);
   S.tmTurns ||= {};
   setInterval(async()=>{ try{ const t=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.text()); const m=t.match(/const VERSION = '([^']+)'/);
-    if(m && m[1]!==VERSION){ if(S.phase!=='question'){ save(); location.reload(); } else window.__newVersion=true; } }catch(e){} }, 45000);
+    if(m && m[1]!==VERSION){ window.__newVer=m[1]; if(S.phase!=='question'){ save(); location.replace(location.pathname+'?v='+encodeURIComponent(m[1])); } else window.__newVersion=true; } }catch(e){} }, 45000);
   connect(S.code, onPlayerMsg, pushState);
   setInterval(hostTick, 250);
   setInterval(pushState, 2500);
@@ -1291,7 +1291,7 @@ function pub(){
   return {code:S.code, phase:S.phase, players:S.players, round:S.round, total:S.settings.rounds, anon:S.settings.anon,
     adult:true, q, answered:Object.keys(S.answers),
     timeLeft: S.deadlineAt ? Math.max(0,S.deadlineAt-Date.now()) : 0, timeTotal:S.timeTotal,
-    results: S.phase==='reveal' ? S.results : null, vip:S.vip, awards:S.awards, settings:S.settings};
+    results: S.phase==='reveal' ? S.results : null, vip:S.vip, awards:S.awards, settings:S.settings, ver:VERSION};
 }
 function pushState(){ if(chReady) ch.send({type:'broadcast', event:'s', payload:pub()}); }
 function changed(){ save(); pushState(); hostRender(); }
@@ -1522,7 +1522,7 @@ function startGame(){
   nextRound();
 }
 function nextRound(){
-  if(window.__newVersion && !DEMO){ save(); S.phase='reveal'; save(); location.reload(); return; }
+  if(window.__newVersion && !DEMO){ S.phase='reveal'; save(); location.replace(location.pathname+'?v='+encodeURIComponent(window.__newVer||Date.now())); return; }
   if(S.round >= S.settings.rounds) return finish();
   const q = pickQuestion();
   if(!q) return finish();
@@ -1791,6 +1791,7 @@ function playerInit(){
 }
 function joined(){ return ST && ST.players.some(p=>p.id===ME.id); }
 function onState(st){
+  if(st.ver && st.ver!==VERSION){ if(!window.__rl){ window.__rl=1; location.replace(location.pathname+'?sala='+ROOM+'&v='+encodeURIComponent(st.ver)); } return; }
   const wasJoined = joined();
   ST = st; localDeadline = st.timeLeft ? Date.now()+st.timeLeft : 0; localTotal = st.timeTotal;
   const phaseKey = st.phase+':'+st.round+':'+(st.q?.stage||'')+(st.q?.turn||'');

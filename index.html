@@ -323,7 +323,7 @@ button.lcard:disabled{opacity:1;cursor:default}
    SEM FILTRO — jogo de festa multiplayer (PC = telão, celular = controle)
    Tempo real via Supabase Realtime (broadcast). O PC é o "dono" da sala.
    ============================================================ */
-const VERSION = '2026-12-07c';
+const VERSION = '2026-12-07d';
 const SB_URL = 'https://fpebjetuejfdxshzbrmo.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZwZWJqZXR1ZWpmZHhzaHpicm1vIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM5NzU5OTEsImV4cCI6MjEwOTU1MTk5MX0.ZWEyuWkLYd9UuIKeayecdnCvnjdK7N-eBY9QcjzM35c';
 
@@ -1121,7 +1121,7 @@ function qHead(q, players){
   const P = id => players.find(p=>p.id===id);
   switch(q.mode){
     case 'mp':   return `<div class="qhead"><span class="pre">Quem é mais provável de…</span><span class="main">${esc(q.text)}?</span></div>`;
-    case 'nunca':return `<div class="qhead"><span class="pre">Eu nunca…</span><span class="main">${esc(q.text)}</span></div>`;
+    case 'nunca':{ const au=P(q.author); return `<div class="qhead"><span class="pre">🙊 Eu nunca… · pergunta de ${esc(au?.name||'?')}</span><span class="main">${q.text?esc(q.text):`${esc(au?.name||'?')} tá escrevendo…`}</span></div>`; }
     case 'pol':  return `<div class="qhead"><span class="pre">🔥 Polêmica — concorda?</span><span class="main">“${esc(q.text)}”</span></div>`;
     case 'io':   return `<div class="qhead"><span class="pre">Você prefere…</span><span class="main">${esc(q.a)} <i>ou</i> ${esc(q.b)}?</span></div>`;
     case 'quiz': return `<div class="qhead"><span class="pre">🧠 Quiz${q.cat?' · '+esc(q.cat):''}</span><span class="main">${esc(q.text)}</span></div>`;
@@ -1167,7 +1167,14 @@ function resultsHTML(st){
           <div class="meta"><span style="color:#fff;text-shadow:0 1px 4px #000a">${r.count} voto${r.count>1?'s':''}</span>
           <span class="vs2">${anon?'':r.voters.map(v=>av(P(v),'sm')).join('')}</span></div></div></div>`}).join('')}</div>`;
   }
-  if(R.mode==='nunca' || R.mode==='io' || R.mode==='pol'){
+  if(R.mode==='nunca'){
+    const tg = ids => ids.map(id=>{const p=P(id); return p?`<span class="ptag">${av(p,'sm')}${esc(p.name)}</span>`:''}).join('');
+    return `<div class="split"><div class="col win rise"><h4><span>🔥 Já fizeram</span><span class="mut">${R.yes.length}</span></h4><div class="ppl">${tg(R.yes)||'<span class="mut">ninguém</span>'}</div></div>
+      <div class="col rise" style="animation-delay:.1s"><h4><span>😇 Nunca</span><span class="mut">${R.no.length}</span></h4><div class="ppl">${tg(R.no)||'<span class="mut">ninguém</span>'}</div></div></div>
+      ${Object.keys(R.guesses).length?`<div class="rank" style="margin-top:14px">${Object.entries(R.guesses).map(([id,g])=>{const p=P(id); return p?`<div class="r ${g.pts?'mine':''}">${av(p,'sm')}${esc(p.name)} <span class="mut" style="font-weight:500">chutou ${g.picks.length?g.picks.map(x=>esc(P(x)?.name||'?')).join(', '):'ninguém'}</span><span class="s">${g.pts?'+'+g.pts:'0'}</span></div>`:''}).join('')}</div>`:''}
+      ${R.hidden.length?`<p class="mut" style="margin-top:10px">🤫 Ninguém descobriu: ${R.hidden.map(id=>esc(P(id)?.name||'')).join(', ')} (+2)</p>`:''}`;
+  }
+  if(R.mode==='io' || R.mode==='pol'){
     const L = R.mode==='nunca' ? ['🔥 Já fiz','😇 Nunca'] : R.mode==='pol' ? ['👍 Concordo','👎 Discordo'] : [q.a,q.b];
     const tot = R.a.length + R.b.length || 1;
     const win = R.a.length===R.b.length ? -1 : (R.a.length>R.b.length?0:1);
@@ -1279,7 +1286,7 @@ function hostInit(){
 function save(){ if(DEMO) return; store.set('sf_host', {S, ts:Date.now()}); }
 function pub(){
   let q = S.q ? {...S.q} : null;
-  if(q && S.phase==='question'){ delete q.correct; delete q.why; delete q.ans; delete q.note; delete q.word; delete q.impostor; delete q.final;
+  if(q && S.phase==='question'){ delete q.correct; delete q.why; delete q.ans; delete q.note; delete q._ans; delete q.word; delete q.impostor; delete q.final;
     if(q.mode==='liar'){ delete q._b; q.last = q.last ? {by:q.last.by, count:q.last.count} : null; } if(q.mode==='tm') delete q.target; }
   return {code:S.code, phase:S.phase, players:S.players, round:S.round, total:S.settings.rounds, anon:S.settings.anon,
     adult:true, q, answered:Object.keys(S.answers),
@@ -1315,6 +1322,8 @@ function onPlayerMsg(m){
     case 'fword':  if(p) forcaWord(m.id, m.v); break;
     case 'fpick':  if(p) forcaPick(m.id, m.v, m.h); break;
     case 'lplay':  if(p) liarPlay(m.id, m.v); break;
+    case 'nwrite': if(p) nuncaWrite(m.id, m.v); break;
+    case 'nguess': if(p) nuncaGuess(m.id, m.v); break;
     case 'lliar':  if(p) liarCall(m.id); break;
     case 'lpull':  if(p) liarPull(m.id); break;
     case 'endround': if(m.id===S.vip) endRound(); break;
@@ -1329,13 +1338,14 @@ function onPlayerMsg(m){
       const q=S.q;
       if(q.mode==='td' && (q.stage!=='card' || m.id===q.target)) return;
       if(q.mode==='imp' && (q.stage!=='vote' || !q.alive.includes(m.id))) return;
+      if(q.mode==='nunca' && (q.stage!=='answer' || m.id===q.author)) return;
       if(q.mode==='tm' && (q.stage!=='guess' || m.id===q.psychic)) return;
       S.answers[m.id] = {v:m.v, t:Date.now()};
-      const expected = q.mode==='imp' ? q.alive.filter(id=>S.players.some(p=>p.id===id)).length : (q.mode==='td'||q.mode==='tm') ? S.players.length-1 : S.players.length;
+      const expected = q.mode==='nunca' ? nuncaAnswerers().length : q.mode==='imp' ? q.alive.filter(id=>S.players.some(p=>p.id===id)).length : (q.mode==='td'||q.mode==='tm') ? S.players.length-1 : S.players.length;
       changed();
       if(Object.keys(S.answers).length >= expected){
         const key = S.round+':'+(q.stage||'')+(q.turn||'');
-        setTimeout(()=>{ if(S.phase==='question' && S.round+':'+(S.q.stage||'')+(S.q.turn||'')===key) (S.q.mode==='imp'?impResolve():reveal()); }, 700);
+        setTimeout(()=>{ if(S.phase==='question' && S.round+':'+(S.q.stage||'')+(S.q.turn||'')===key) (S.q.mode==='imp'?impResolve():S.q.mode==='nunca'?nuncaToGuess():reveal()); }, 700);
       }
       break;
     }
@@ -1352,11 +1362,11 @@ function hostTick(){
   }
   updateTimers(S.deadlineAt, S.timeTotal);
 }
-function setDeadline(sec){ S.timeTotal = sec*1000; S.deadlineAt = Date.now()+sec*1000; }
+function setDeadline(sec){ if(!sec){ S.timeTotal=0; S.deadlineAt=0; return; } S.timeTotal = sec*1000; S.deadlineAt = Date.now()+sec*1000; }
 
 function pool(mode){
   const th = S.settings.themes, n = S.players.length;
-  if((mode==='mp'||mode==='td'||mode==='liar') && n<2) return [];
+  if((mode==='mp'||mode==='td'||mode==='liar'||mode==='nunca') && n<2) return [];
   if(mode==='td') return th.some(t=>(DATA.td.verdade[t]||[]).length||(DATA.td.desafio[t]||[]).length) ? [1] : [];
   if(mode==='imp'){ if(n<3) return []; const ks = S.settings.impTheme==='mix' ? Object.keys(DATA.imp) : [S.settings.impTheme]; const out=[]; ks.forEach(k=>DATA.imp[k].w.forEach((w,i)=>out.push({id:'imp:'+k+':'+i, theme:k, item:w}))); return out; }
   if(mode==='liar') return [{id:'liar', item:null}];
@@ -1386,6 +1396,8 @@ function pickQuestion(){
     return {mode, target, stage:'choose', choice:null, text:null, theme:null};
   }
   const c = pickFrom(pool(mode)), it=c.item;
+  if(mode==='nunca'){ S.nTurns ||= {}; const min=Math.min(...S.players.map(p=>S.nTurns[p.id]||0)); const author=rnd(S.players.filter(p=>(S.nTurns[p.id]||0)===min)).id; S.nTurns[author]=(S.nTurns[author]||0)+1;
+    return {mode, theme:null, author, stage:'write', text:null, yesCount:null}; }
   if(mode==='io') return {mode, theme:c.theme, a:it[0], b:it[1]};
   if(mode==='crime'){ const order=shuffle([0,1,2,3]); return {mode, theme:null, title:it.t, story:it.s, clues:it.c, opts:order.map(i=>it.p[i]), correct:order.indexOf(it.a), why:it.w}; }
   if(mode==='imp'){
@@ -1458,6 +1470,25 @@ function forcaSVG(e){
   return `<svg class="hang" viewBox="0 0 200 180"><g class="gal"><line x1="20" y1="172" x2="120" y2="172"/><line x1="50" y1="172" x2="50" y2="14"/><line x1="50" y1="14" x2="140" y2="14"/><line x1="140" y1="14" x2="140" y2="44"/></g><g class="man ${e>=6?'dead':''}">${parts.slice(0,e).join('')}</g></svg>`;
 }
 function maskHTML(q){ return `<div class="mask">${(q.mask||[]).map(c=>c===' '?'<span class="sp"></span>':`<span class="${c==='_'?'blank':''}">${c==='_'?'':esc(c)}</span>`).join('')}</div>`; }
+function nuncaWrite(id, text){
+  const q=S.q; if(S.phase!=='question'||q.mode!=='nunca'||q.stage!=='write'||id!==q.author) return;
+  let t=String(text||'').replace(/^\s*eu nunca\s*/i,'').trim().slice(0,100); if(t.length<3) return;
+  q.text=t; q.stage='answer'; S.answers={}; changed();
+}
+function nuncaAnswerers(){ const q=S.q; return S.players.filter(p=>p.id!==q.author).map(p=>p.id); }
+function nuncaToGuess(){
+  const q=S.q; if(S.phase!=='question'||q.mode!=='nunca'||q.stage!=='answer') return;
+  q._ans={...S.answers}; q.yesCount=Object.values(q._ans).filter(a=>a.v==='a').length; S.answers={};
+  if(!q.yesCount){ q.stage='end'; return reveal(); }
+  q.stage='guess'; changed();
+}
+function nuncaGuessers(){ const q=S.q, ans=Object.keys(q._ans||{}); return S.players.filter(p=>ans.some(id=>id!==p.id)).map(p=>p.id); }
+function nuncaGuess(id, v){
+  const q=S.q; if(S.phase!=='question'||q.mode!=='nunca'||q.stage!=='guess'||S.answers[id]||!nuncaGuessers().includes(id)) return;
+  const picks=String(v||'').split(',').filter(x=>x && x!==id && (q._ans||{})[x]).slice(0, q.yesCount);
+  S.answers[id]={v:picks, t:Date.now()}; changed();
+  if(nuncaGuessers().every(g=>S.answers[g])){ q.stage='end'; reveal(); }
+}
 function impVote(){ if(S.phase!=='question'||S.q.mode!=='imp'||S.q.stage!=='talk') return; S.q.stage='vote'; S.answers={}; setDeadline(Math.max(30,S.settings.time)); changed(); }
 function impFinish(result, extra={}){ S.q.final={result, ...extra}; S.q.stage='end'; reveal(); }
 function impResolve(){
@@ -1487,7 +1518,7 @@ function tmClue(text){ if(S.phase!=='question'||S.q.mode!=='tm'||S.q.stage!=='cl
 function startGame(){
   if(S.players.length<2){ toast('Precisa de pelo menos 2 pessoas na roda'); return; }
   if(!S.settings.modes.some(m=>pool(m).length)){ toast('Nenhum modo combina com os temas escolhidos'); return; }
-  S.players.forEach(p=>p.score=0); S.stats={}; S.round=0; S.tdTurns={}; S.tmTurns={}; S.fTurns={}; S.awards=null; S.used={};
+  S.players.forEach(p=>p.score=0); S.stats={}; S.round=0; S.tdTurns={}; S.tmTurns={}; S.fTurns={}; S.nTurns={}; S.awards=null; S.used={};
   nextRound();
 }
 function nextRound(){
@@ -1496,7 +1527,7 @@ function nextRound(){
   const q = pickQuestion();
   if(!q) return finish();
   S.round++; S.q=q; S.answers={}; S.results=null; S.phase='question';
-  setDeadline(q.mode==='td' ? 25 : q.mode==='quiz' ? Math.min(S.settings.time,20) : q.mode==='imp' ? Math.max(90,S.settings.time*3) : q.mode==='tm' ? 60 : q.mode==='forca' ? (q.stage==='pick'?45:150) : q.mode==='liar' ? 40 : q.mode==='chute' ? Math.max(30,S.settings.time) : S.settings.time);
+  setDeadline(q.mode==='nunca' ? 0 : q.mode==='td' ? 25 : q.mode==='quiz' ? Math.min(S.settings.time,20) : q.mode==='imp' ? Math.max(90,S.settings.time*3) : q.mode==='tm' ? 60 : q.mode==='forca' ? (q.stage==='pick'?45:150) : q.mode==='liar' ? 40 : q.mode==='chute' ? Math.max(30,S.settings.time) : S.settings.time);
   changed();
 }
 function reveal(){
@@ -1511,7 +1542,15 @@ function reveal(){
     ranking.forEach(r=>stat(r.id).votes+=r.count);
     entries.forEach(([voter,a])=>{ if(top.includes(a.v)) addScore(voter,1); });
     R={...R, ranking, top};
-  } else if(q.mode==='nunca' || q.mode==='io' || q.mode==='pol'){
+  } else if(q.mode==='nunca'){
+    const ans = q._ans || (q.stage==='answer' ? S.answers : {}), gs = q._ans ? S.answers : {};
+    const yes=Object.entries(ans).filter(([,a])=>a.v==='a').map(([id])=>id), no=Object.entries(ans).filter(([,a])=>a.v!=='a').map(([id])=>id);
+    yes.forEach(id=>stat(id).nunca++);
+    const guesses={}; const hit={};
+    Object.entries(gs).forEach(([id,g])=>{ const picks=g.v||[]; const ok=picks.filter(x=>yes.includes(x)), bad=picks.filter(x=>!yes.includes(x)); const pts=Math.max(0, ok.length-bad.length); addScore(id,pts); guesses[id]={picks, ok, pts}; ok.forEach(x=>hit[x]=1); });
+    const hidden = Object.keys(gs).length ? yes.filter(x=>!hit[x]) : []; hidden.forEach(id=>addScore(id,2));
+    R={...R, yes, no, guesses, hidden};
+  } else if(q.mode==='io' || q.mode==='pol'){
     const a=entries.filter(([,x])=>x.v==='a').map(([id])=>id), b=entries.filter(([,x])=>x.v==='b').map(([id])=>id);
     if(q.mode==='nunca') a.forEach(id=>stat(id).nunca++);
     else if(a.length!==b.length){ const [maj,min]=a.length>b.length?[a,b]:[b,a]; maj.forEach(id=>addScore(id,1)); min.forEach(id=>stat(id).contra++); }
@@ -1646,6 +1685,10 @@ function hostGame(){
     </div></div>`;
   }
   let body='';
+  if(q.mode==='nunca'){ const au=P(q.author);
+    body = q.stage==='write' ? `<div class="tdbig">${av(au,'lg')}<div class="d" style="font-size:28px">está escrevendo um “Eu nunca…” no celular ✍️</div></div>`
+      : q.stage==='answer' ? `<div class="mut d" style="font-size:24px">🤫 Respondam em segredo no celular. Ninguém vê a resposta de ninguém.</div>`
+      : `<div class="verdict ok" style="font-size:clamp(28px,3vw,48px)">🔥 ${q.yesCount} pessoa${q.yesCount>1?'s':''} já ${q.yesCount>1?'fizeram':'fez'}. Quem?</div><div class="mut d" style="font-size:22px">Cada um chuta no celular quem marcou “já fiz”.</div>`; }
   if(q.mode==='io') body=`<div class="vs"><div class="side a pop">${esc(q.a)}</div><div class="or">OU</div><div class="side b pop" style="animation-delay:.1s">${esc(q.b)}</div></div>`;
   if(q.mode==='quiz') body=`<div class="qopts">${q.opts.map((o,i)=>`<div class="qopt o${i} pop" style="animation-delay:${i*.06}s"><span class="l">${'ABCD'[i]}</span>${esc(o)}</div>`).join('')}</div>`;
   if(q.mode==='crime') body = crimeBody(q,false);
@@ -1668,10 +1711,10 @@ function hostGame(){
       ? `<div class="tdbig">${av(t,'lg')}<div class="d" style="font-size:30px">está escolhendo no celular… <span class="mut">verdade ou desafio?</span></div></div>`
       : `<div class="tdcard ${q.choice} pop">${esc(q.text)}</div><div class="mut" style="font-size:20px">A galera vota no celular: cumpriu ✅ ou arregou 🐔?</div>`;
   }
-  const voters = q.mode==='td' ? (q.stage==='card' ? S.players.filter(p=>p.id!==q.target) : []) : q.mode==='forca' ? [] : q.mode==='imp' ? (q.stage==='vote'?S.players.filter(p=>q.alive.includes(p.id)):[]) : q.mode==='tm' ? (q.stage==='guess'?S.players.filter(p=>p.id!==q.psychic):[]) : S.players;
+  const voters = q.mode==='nunca' ? (q.stage==='answer' ? S.players.filter(p=>p.id!==q.author) : q.stage==='guess' ? S.players.filter(p=>nuncaGuessers().includes(p.id)) : []) : q.mode==='td' ? (q.stage==='card' ? S.players.filter(p=>p.id!==q.target) : []) : q.mode==='forca' ? [] : q.mode==='imp' ? (q.stage==='vote'?S.players.filter(p=>q.alive.includes(p.id)):[]) : q.mode==='tm' ? (q.stage==='guess'?S.players.filter(p=>p.id!==q.psychic):[]) : S.players;
   const done = Object.keys(S.answers).length;
   return `<div class="host">${gameTop()}<div class="stage">
-    <div class="qrow">${qHead(q,S.players)}${ringHTML()}</div>
+    <div class="qrow">${qHead(q,S.players)}${S.deadlineAt?ringHTML():''}</div>
     ${body}
     ${voters.length?`<div class="answered"><span class="count">${done}/${voters.length} responderam</span>${voters.map(p=>`<span class="av ${S.answers[p.id]?'done':''}" style="--c:${p.color}" title="${esc(p.name)}">${p.emoji}</span>`).join('')}</div>`:''}
     <div class="hctrl"><button class="ghost" data-a="skip">Pular pergunta</button><div class="sp"></div>
@@ -1733,7 +1776,7 @@ function hostAction(a,v){
    ========================================================= */
 let ME = store.get('sf_me') || {id:uid(), name:'', emoji:rnd(EMOJIS)};
 store.set('sf_me', ME);
-let myForcaWord='', forcaDraft='', chuteDraft='', ST=null, lastSig='', sentKey=null, localDeadline=0, localTotal=0, prevPhaseKey='', joinDraft={name:ME.name, emoji:ME.emoji, adult:false};
+let nSel=new Set(), nSelKey='', nwDraft='', myForcaWord='', forcaDraft='', chuteDraft='', ST=null, lastSig='', sentKey=null, localDeadline=0, localTotal=0, prevPhaseKey='', joinDraft={name:ME.name, emoji:ME.emoji, adult:false};
 
 function send(t, extra={}){ if(chReady) ch.send({type:'broadcast', event:'p', payload:{t, id:ME.id, ...extra}}); }
 function playerInit(){
@@ -1763,12 +1806,12 @@ function onState(st){
   if(!wasJoined && !joined() && document.querySelector('[data-join]')) { // não apaga o formulário enquanto digita
     const c=document.getElementById('pcount'); if(c) c.textContent = st.players.length; return;
   }
-  if(st.phase==='question' && renderedKey===phaseKey && document.activeElement && ['forcaIn','fpickW','fpickH'].includes(document.activeElement.id)) return;
+  if(st.phase==='question' && renderedKey===phaseKey && document.activeElement && ['forcaIn','fpickW','fpickH','nwriteIn'].includes(document.activeElement.id)) return;
   if(st.phase==='question' && renderedKey===phaseKey && joined() && sentKey!==qKey() && !st.answered.includes(ME.id) && ['chute','tm','imp'].includes(st.q?.mode)) return;
   plRender();
 }
 let renderedKey='';
-document.addEventListener('input', e=>{ if(e.target.id==='chuteIn') chuteDraft=e.target.value; if(e.target.id==='forcaIn') forcaDraft=e.target.value; });
+document.addEventListener('input', e=>{ if(e.target.id==='nwriteIn') nwDraft=e.target.value; if(e.target.id==='chuteIn') chuteDraft=e.target.value; if(e.target.id==='forcaIn') forcaDraft=e.target.value; });
 function myP(){ return ST?.players.find(p=>p.id===ME.id); }
 function pbar(){
   const p=myP();
@@ -1831,6 +1874,31 @@ function plQuestion(){
   const P=id=>ST.players.find(p=>p.id===id);
   if(q.mode==='liar') return `<div class="ptimer" data-ptimer><i></i></div>` + liarPhone();
   let out = `<div class="ptimer" data-ptimer><i></i></div><div class="qcard rise">${qHead(q,ST.players)}</div>`;
+  if(q.mode==='nunca'){
+    const au=P(q.author);
+    if(q.stage==='write'){
+      if(q.author===me) return out+`<div class="headline neu pop">Sua vez de perguntar ✍️</div>
+        <div class="fword" style="align-items:center"><b class="d" style="font-size:20px;white-space:nowrap">Eu nunca…</b><input class="field" id="nwriteIn" maxlength="100" placeholder="transei no carro" autocomplete="off" value="${esc(nwDraft)}" style="font-size:18px;text-align:left"></div>
+        <div class="foot"><button class="btn full dark" data-a="nsug">🎲 Sortear uma ideia</button><button class="btn big full" data-a="nwrite">Mandar pra roda</button></div>
+        <p class="mut" style="text-align:center;font-size:13px">A galera responde em segredo e depois tenta adivinhar quem já fez.</p>`;
+      return out+`<div class="wait"><div class="big">${au?.emoji||'✍️'}</div><h2>${esc(au?.name||'')} tá escrevendo a pergunta…</h2></div>`;
+    }
+    if(q.stage==='answer'){
+      if(q.author===me) return out+`<div class="headline neu">Pergunta enviada ✓ A galera tá respondendo em segredo…</div>`+waitSent();
+      if(answered) return out+waitSent();
+      return out+`<p class="mut" style="text-align:center">🤫 Resposta secreta — ninguém vai ver</p><div class="opts"><button class="pbtn huge" style="background:var(--pink);color:#fff" data-a="ans" data-v="a">🔥 Eu já fiz</button>
+        <button class="pbtn huge" style="background:var(--lime)" data-a="ans" data-v="b">😇 Nunca</button></div>`;
+    }
+    if(q.stage==='guess'){
+      const key='n'+ST.round; if(nSelKey!==key){ nSel=new Set(); nSelKey=key; }
+      const cands=ST.players.filter(p=>p.id!==me && p.id!==q.author);
+      if(answered || !cands.length) return out+`<div class="headline ok">🔥 ${q.yesCount} já ${q.yesCount>1?'fizeram':'fez'}</div>`+waitSent();
+      return out+`<div class="headline good pop">🔥 ${q.yesCount} pessoa${q.yesCount>1?'s':''} já ${q.yesCount>1?'fizeram':'fez'} — quem?</div>
+        <p class="mut" style="text-align:center">Marque até ${q.yesCount}. Acerto +1, erro -1.</p>
+        <div class="opts grid">${cands.map(p=>`<button class="pbtn player ${nSel.has(p.id)?'on':''}" style="--c:${p.color}" data-a="nsel" data-v="${p.id}">${av(p,'sm')}${esc(p.name)}${nSel.has(p.id)?' ✅':''}</button>`).join('')}</div>
+        <div class="foot"><button class="btn big full" data-a="nguess">Confirmar palpite (${nSel.size})</button></div>`;
+    }
+  }
   if(q.mode==='imp'){
     const card=(q.cards||{})[me], th=DATA.imp[q.impTheme], st=P(q.starter), isVip=ST.vip===me, alive=(q.alive||[]).includes(me);
     const cardHTML = !card ? `<div class="sent"><b>Você entrou no meio da rodada</b><p class="mut">Espera a próxima 😉</p></div>`
@@ -1905,7 +1973,7 @@ function plQuestion(){
   return out;
 }
 function waitSent(){
-  const q=ST.q, voters = q.mode==='imp' ? ST.players.filter(p=>(q.alive||[]).includes(p.id)) : q.mode==='td' ? ST.players.filter(p=>p.id!==q.target) : q.mode==='tm' ? ST.players.filter(p=>p.id!==q.psychic) : ST.players;
+  const q=ST.q, voters = q.mode==='nunca' && q.stage==='answer' ? ST.players.filter(p=>p.id!==q.author) : q.mode==='imp' ? ST.players.filter(p=>(q.alive||[]).includes(p.id)) : q.mode==='td' ? ST.players.filter(p=>p.id!==q.target) : q.mode==='tm' ? ST.players.filter(p=>p.id!==q.psychic) : ST.players;
   const n = ST.answered.length;
   return `<div class="sent pop"><b>✓ Resposta enviada</b><span class="mut">${n}/${voters.length} responderam · olha o telão 👀</span>
     <div class="answered">${voters.map(p=>`<span class="av sm ${ST.answered.includes(p.id)?'done':''}" style="--c:${p.color}">${p.emoji}</span>`).join('')}</div></div>`;
@@ -1917,7 +1985,8 @@ function plHeadline(){
     if(R.top.includes(me)) return `<div class="headline bad pop">😳 A galera escolheu VOCÊ!</div>`;
     return `<div class="headline neu pop">${R.ranking.length?'Veredito da galera 👇':'Ninguém votou 😴'}</div>`;
   }
-  if(R.mode==='nunca'){ const n=R.a.length; return `<div class="headline ${R.a.includes(me)?'bad':'neu'} pop">${n===0?'Ninguém já fez 😇':n===1?'Só 1 pessoa já fez 👀':`${n} pessoas já fizeram 🔥`}</div>`; }
+  if(R.mode==='nunca'){ const g=R.guesses[me]; if(R.hidden.includes(me)) return `<div class="headline good pop">Ninguém descobriu que você já fez 🤫 +2</div>`; if(g) return `<div class="headline ${g.pts?'good':'bad'} pop">${g.pts?`Você acertou ${g.ok.length} +${g.pts} 🎯`:'Errou os palpites 😬'}</div>`; return `<div class="headline neu pop">${R.yes.length?R.yes.length+' já fizeram 🔥':'Ninguém já fez 😇'}</div>`; }
+  if(R.mode==='nunca_old'){ const n=R.a.length; return `<div class="headline ${R.a.includes(me)?'bad':'neu'} pop">${n===0?'Ninguém já fez 😇':n===1?'Só 1 pessoa já fez 👀':`${n} pessoas já fizeram 🔥`}</div>`; }
   if(R.mode==='io'||R.mode==='pol'){
     const mine = R.a.includes(me)?'a':R.b.includes(me)?'b':null;
     if(!mine || R.a.length===R.b.length) return `<div class="headline neu pop">${R.a.length===R.b.length?'Empate! Treta total 🤝':'Você não votou 😴'}</div>`;
@@ -1979,6 +2048,10 @@ function playerAction(a,v){
     case 'set': { const el=document.querySelector(`[data-a="set"][data-k="${CSS.escape(curK)}"][data-v="${CSS.escape(v)}"]`); if(el) el.classList.toggle('on'); send('set',{k:curK, v}); break; }
     case 'go': send('go'); break;
     case 'letter': send('letter',{v}); buzz(15); break;
+    case 'nsug': { const th=ST.settings?.themes||['pesado']; const pool=th.flatMap(t=>DATA.nunca[t]||[]); if(pool.length){ nwDraft=rnd(pool); const i=document.getElementById('nwriteIn'); if(i) i.value=nwDraft; } break; }
+    case 'nwrite': { const t=(document.getElementById('nwriteIn')?.value||'').trim(); if(t.length<3){ toast('Escreve o "eu nunca…"'); return; } nwDraft=''; sentKey=qKey(); send('nwrite',{v:t}); buzz(25); document.activeElement?.blur(); break; }
+    case 'nsel': { const lim=ST.q.yesCount||1; if(nSel.has(v)) nSel.delete(v); else if(nSel.size<lim) nSel.add(v); else toast('Máximo '+lim); buzz(8); plRender(); break; }
+    case 'nguess': sentKey=qKey(); send('nguess',{v:[...nSel].join(',')}); buzz(25); plRender(); break;
     case 'lsel': { const i=+v; if(liarSel.has(i)) liarSel.delete(i); else if(liarSel.size<3) liarSel.add(i); else toast('Máximo 3 cartas'); buzz(8); plRender(); break; }
     case 'lplay': if(liarSel.size){ send('lplay',{v:[...liarSel].join(',')}); liarSel=new Set(); buzz(30); } break;
     case 'lliar': send('lliar'); buzz([60,40,60]); break;
@@ -2266,10 +2339,11 @@ const Bar3D = {
 function updateTimers(deadline, total){
   const left = deadline ? Math.max(0, deadline-Date.now()) : 0, frac = total ? left/total : 0;
   const ring=document.querySelector('[data-ring]');
+  if(ring && !total) ring.style.display='none';
   if(ring){ ring.querySelector('.fg').setAttribute('stroke-dashoffset', 276.5*(1-frac));
     ring.querySelector('[data-sec]').textContent = Math.ceil(left/1000); ring.classList.toggle('low', left<6000); }
   const pt=document.querySelector('[data-ptimer]');
-  if(pt){ pt.querySelector('i').style.width=(frac*100)+'%'; pt.classList.toggle('low', left<6000); }
+  if(pt){ pt.style.display = total ? '' : 'none'; pt.querySelector('i').style.width=(frac*100)+'%'; pt.classList.toggle('low', left<6000); }
 }
 
 /* ---------------- boot ---------------- */
